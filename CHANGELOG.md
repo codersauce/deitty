@@ -4,6 +4,15 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 versions follow [Semantic Versioning](https://semver.org/). Before 1.0, a new minor
 version can change the interface.
 
+## [Unreleased]
+
+### Added
+
+- `Detector::share_a_file` and `deitty --share-file`, off unless asked for: deitty creates a
+  temporary file and asks the terminal to read it. If it can, `Screen::shares_files` is "yes"
+  with proof, and images can be sent as file names. For programs with `Probe`:
+  `SharedFile` and `Probe::with_shared_file`.
+
 ## [0.3.0] - 2026-12-30
 
 **detty is now called deitty**, with a name like those of other tty programs. The crate, the
@@ -26,10 +35,6 @@ command and the repository have the new name; the crate `detty` stays at 0.2.0. 
   Terminal keep their own names. The version is that of VTE, as a number: 7600 is 0.76.0.
 - `TerminalKind::Orca`, by `TERM_PROGRAM`, and that it shows links. Where its screen is stays
   unknown, because Orca can show its sessions on another machine.
-- `Detector::share_a_file` and `deitty --share-file`, off unless asked for: deitty creates a
-  temporary file and asks the terminal to read it. If it can, `Screen::shares_files` is "yes"
-  with proof, and images can be sent as file names. For programs with `Probe`:
-  `SharedFile` and `Probe::with_shared_file`.
 - Rex at the other end of an ssh login is known by `TERM=xterm-rex`, without asking the
   terminal.
 - `Question::Model` (DA2), and with it terminals that don't tell their name, also over ssh:
