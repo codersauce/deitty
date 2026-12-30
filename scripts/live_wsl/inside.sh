@@ -1,7 +1,7 @@
 #!/bin/sh
 # Runs in WSL, in the terminal that is tested: inside.sh NAME FOLDER [tmux]
 #
-# Writes what detty says to FOLDER/NAME.json and .txt. Next to it goes what is needed to
+# Writes what deitty says to FOLDER/NAME.json and .txt. Next to it goes what is needed to
 # understand a wrong answer: some variables, the processes, and the terminal's raw replies.
 name=$1 folder=$2
 
@@ -18,8 +18,8 @@ fi
     ps -o pid,ppid,tty,args
 } > "$folder/$name.around.txt" 2>&1
 
-detty --json > "$folder/$name.json" 2> "$folder/$name.errors.txt"
-detty > "$folder/$name.txt" 2>> "$folder/$name.errors.txt"
+deitty --json > "$folder/$name.json" 2> "$folder/$name.errors.txt"
+deitty > "$folder/$name.txt" 2>> "$folder/$name.errors.txt"
 
 if [ -t 0 ]; then
     # Every question alone, so that it is clear which reply belongs to it.

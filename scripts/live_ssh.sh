@@ -3,9 +3,9 @@
 #
 # It starts sshd and makes keys, so it only runs in a throwaway container:
 #
-#     docker build -t detty-ssh-test scripts/live_ssh
-#     docker run --rm --init -v "$TARGET/debug/detty":/detty:ro \
-#         -v "$PWD/scripts/live_ssh.sh:/live.sh:ro" detty-ssh-test bash /live.sh
+#     docker build -t deitty-ssh-test scripts/live_ssh
+#     docker run --rm --init -v "$TARGET/debug/deitty":/deitty:ro \
+#         -v "$PWD/scripts/live_ssh.sh:/live.sh:ro" deitty-ssh-test bash /live.sh
 set -u
 [ -f /.dockerenv ] || { echo "only for a container"; exit 1; }
 /usr/sbin/sshd
@@ -26,33 +26,33 @@ for screen in report["screens"].get("value", []):
     echo "$result  $name: $found"
 }
 
-# A parent that detty knows as a terminal.
+# A parent that deitty knows as a terminal.
 cp /bin/bash /usr/local/bin/ghostty
 in_terminal() { ghostty -c "$1; true"; }
 
 check "direct" "local connection terminal" \
-    in_terminal "ssh localhost /detty --json"
+    in_terminal "ssh localhost /deitty --json"
 check "ssh inside ssh" "local connection connection terminal" \
-    in_terminal "ssh localhost ssh localhost /detty --json"
+    in_terminal "ssh localhost ssh localhost /deitty --json"
 check "without a terminal" "unknown connection terminal" \
-    ssh localhost /detty --json
+    ssh localhost /deitty --json
 
 ssh -f -N -R 2222:localhost:22 127.0.0.1; sleep 1
 check "reverse tunnel in the background" "unknown connection terminal" \
-    in_terminal "ssh -p 2222 127.0.0.1 /detty --json"
+    in_terminal "ssh -p 2222 127.0.0.1 /deitty --json"
 pkill -x ssh; sleep 0.5
 
 in_terminal "ssh -N -R 2223:localhost:22 127.0.0.1" & sleep 1
 check "reverse tunnel in a terminal" "unknown connection terminal" \
-    in_terminal "ssh -p 2223 127.0.0.1 /detty --json"
+    in_terminal "ssh -p 2223 127.0.0.1 /deitty --json"
 pkill -x ssh; sleep 0.5
 
 in_terminal "ssh -N -o 'ProxyCommand=ssh -W %h:%p 127.0.0.1' -R 2224:localhost:22 127.0.0.1" & sleep 1
 check "reverse tunnel with a proxy command" "unknown connection terminal" \
-    in_terminal "ssh -p 2224 127.0.0.1 /detty --json"
+    in_terminal "ssh -p 2224 127.0.0.1 /deitty --json"
 pkill -x ssh; sleep 0.5
 
 ssh -f -N -M -S /tmp/master 127.0.0.1; sleep 0.5
 check "shared connection" "unknown connection terminal" \
-    in_terminal "ssh -S /tmp/master 127.0.0.1 /detty --json"
+    in_terminal "ssh -S /tmp/master 127.0.0.1 /deitty --json"
 exit $failed

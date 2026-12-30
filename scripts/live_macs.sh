@@ -1,12 +1,12 @@
 #!/bin/bash
-# Live check in real terminals on a Mac: live_macs.sh DETTY FOLDER
+# Live check in real terminals on a Mac: live_macs.sh DEITTY FOLDER
 #
 # Only for a machine in CI, because it writes settings of the terminals so that they
-# start with a command and without a question. Each one runs detty directly and in tmux,
+# start with a command and without a question. Each one runs deitty directly and in tmux,
 # which write their reports to FOLDER. It doesn't need to read the window.
 set -u
 [ "${GITHUB_ACTIONS:-}" = true ] || { echo "only for CI: it changes settings"; exit 1; }
-detty=$(realpath "$1") && mkdir -p "$2" && out=$(realpath "$2")
+deitty=$(realpath "$1") && mkdir -p "$2" && out=$(realpath "$2")
 tmux=$(command -v tmux) || { echo "no tmux"; exit 1; }
 commands=$(mktemp -d)
 
@@ -18,10 +18,20 @@ command_for() {
 cd "$out"
 env | cut -d= -f1 | sort > "$1.variables.txt"
 ps -o pid,ppid,tty,comm > "$1.processes.txt"
+<<<<<<< HEAD
 "$detty" --json > "$1.json" 2> "$1.errors.txt"
 "$detty" --json --share-file > "$1-shared.json" 2>> "$1.errors.txt"
 "$detty" > "$1.txt" 2>> "$1.errors.txt"
 "$tmux" -L "$1" -f /dev/null new-session "'$detty' --json > '$1-tmux.json'; '$detty' > '$1-tmux.txt'"
+||||||| 074621b
+"$detty" --json > "$1.json" 2> "$1.errors.txt"
+"$detty" > "$1.txt" 2>> "$1.errors.txt"
+"$tmux" -L "$1" -f /dev/null new-session "'$detty' --json > '$1-tmux.json'; '$detty' > '$1-tmux.txt'"
+=======
+"$deitty" --json > "$1.json" 2> "$1.errors.txt"
+"$deitty" > "$1.txt" 2>> "$1.errors.txt"
+"$tmux" -L "$1" -f /dev/null new-session "'$deitty' --json > '$1-tmux.json'; '$deitty' > '$1-tmux.txt'"
+>>>>>>> origin/main
 touch "$1.done"
 INSIDE
     chmod +x "$file"
@@ -34,10 +44,10 @@ start_terminal() { open -a "$app" "$1"; }
 start_iterm2() {
     local profiles="$HOME/Library/Application Support/iTerm2/DynamicProfiles"
     mkdir -p "$profiles"
-    cat > "$profiles/detty.json" <<PROFILE
-{"Profiles": [{"Name": "detty", "Guid": "detty", "Custom Command": "Yes", "Command": "$1"}]}
+    cat > "$profiles/deitty.json" <<PROFILE
+{"Profiles": [{"Name": "deitty", "Guid": "deitty", "Custom Command": "Yes", "Command": "$1"}]}
 PROFILE
-    defaults write com.googlecode.iterm2 "Default Bookmark Guid" detty
+    defaults write com.googlecode.iterm2 "Default Bookmark Guid" deitty
     defaults write com.googlecode.iterm2 SUEnableAutomaticChecks -bool false
     open "$app"
 }

@@ -31,7 +31,7 @@ impl SharedFile {
     /// If the file can't be created there, or its path isn't Unicode.
     pub fn create() -> io::Result<Self> {
         let [first, second] = [(); 2].map(|()| RandomState::new().hash_one(0));
-        let name = format!("detty-{first:016x}{second:016x}");
+        let name = format!("deitty-{first:016x}{second:016x}");
         let path = path::absolute(std::env::temp_dir())?.join(name);
         if path.to_str().is_none() {
             return Err(ErrorKind::InvalidFilename.into());

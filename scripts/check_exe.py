@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Checks that detty.exe starts on a clean Windows: check_exe.py FILE
+"""Checks that deitty.exe starts on a clean Windows: check_exe.py FILE
 
 GitHub's machines have the Visual C++ runtime, so starting it there proves nothing. A
 program names the libraries that it needs in plain text.

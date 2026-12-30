@@ -1,8 +1,8 @@
-//! `detty`: prints everything the library found, and why.
+//! `deitty`: prints everything the library found, and why.
 
 use std::{io::Write, process::ExitCode, time::Duration};
 
-use detty::{Detector, json, json::Privacy};
+use deitty::{Detector, json, json::Privacy};
 
 mod text;
 
@@ -16,7 +16,13 @@ const HELP: &str = "\
 Shows where this program runs, what shows it, whether the screen is on this
 machine, and what the terminal can do, with the evidence for each answer.
 
+<<<<<<< HEAD
 Usage: detty [--json] [--show-private] [--no-asking] [--share-file]
+||||||| 074621b
+Usage: detty [--json] [--show-private] [--no-asking]
+=======
+Usage: deitty [--json] [--show-private] [--no-asking]
+>>>>>>> origin/main
 
   --json          print JSON
   --show-private  show host names and addresses, which are hidden otherwise
@@ -25,7 +31,7 @@ Usage: detty [--json] [--show-private] [--no-asking] [--share-file]
   --version       print the version
   --help          print this help
 
-Set DETTY_LOCALITY to local, remote or mixed to override that answer.
+Set DEITTY_LOCALITY to local, remote or mixed to override that answer.
 ";
 
 fn main() -> ExitCode {
@@ -38,11 +44,17 @@ fn main() -> ExitCode {
             "--json" => as_json = true,
             "--show-private" => privacy = Privacy::Show,
             "--no-asking" => asking = false,
+<<<<<<< HEAD
             "--share-file" => detector = detector.share_a_file(true),
             "--version" | "-V" => return print(&format!("detty {}\n", env!("CARGO_PKG_VERSION"))),
+||||||| 074621b
+            "--version" | "-V" => return print(&format!("detty {}\n", env!("CARGO_PKG_VERSION"))),
+=======
+            "--version" | "-V" => return print(&format!("deitty {}\n", env!("CARGO_PKG_VERSION"))),
+>>>>>>> origin/main
             "--help" | "-h" => return print(HELP),
             _ => {
-                eprintln!("detty: unknown argument {argument:?}\n\n{HELP}");
+                eprintln!("deitty: unknown argument {argument:?}\n\n{HELP}");
                 return ExitCode::from(2);
             }
         }
@@ -57,7 +69,7 @@ fn main() -> ExitCode {
         // What was typed meanwhile can't be given back to the shell.
         let asked = detector.ask_terminal(&mut report, TERMINAL_LIMIT);
         if let Some(error) = asked.failure {
-            eprintln!("detty: the terminal couldn't be asked: {error}");
+            eprintln!("deitty: the terminal couldn't be asked: {error}");
         }
     }
     if as_json {

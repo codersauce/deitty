@@ -1,6 +1,6 @@
-# detty: design
+# deitty: design
 
-detty ("detect tty") tells a program where it runs, what shows it, whether the
+deitty ("detect tty") tells a program where it runs, what shows it, whether the
 person looking at it is on this machine, and what their terminal can do. Every
 answer comes with its evidence and with how certain it is.
 
@@ -22,7 +22,7 @@ built. The rest is the plan.
 ## How it looks in an editor
 
 ```rust
-use detty::{Detector, Overall, Support};
+use deitty::{Detector, Overall, Support};
 use std::time::Duration;
 
 let detector = Detector::new();
@@ -101,7 +101,7 @@ the evidence, marked as against.
 
 | # | Layer | Best certainty | Writes to the terminal |
 |---|---|---|---|
-| 1 | Overrides: `Detector` options, `DETTY_*` variables | Certain | no |
+| 1 | Overrides: `Detector` options, `DEITTY_*` variables | Certain | no |
 | 2 | Environment | Likely | no |
 | 3 | Process tree and operating system | Certain | no |
 | 4 | Asking tmux and Rex who is attached | Certain | no |
@@ -169,14 +169,14 @@ variable is listed as evidence against.
 
 If the walk reaches process 1 and finds nothing, `SSH_CONNECTION` still means remote
 (likely): the server of VS Code, for one, leaves the login that started it. With a display
-on this machine (`DISPLAY`, `WAYLAND_DISPLAY`) it is rather a window of a terminal that detty
+on this machine (`DISPLAY`, `WAYLAND_DISPLAY`) it is rather a window of a terminal that deitty
 doesn't know, opened from an ssh login. Then the variable doesn't count, and the answer is
 unknown.
 
 An ssh login whose two ends have the same address comes from this machine, or
 through a tunnel that ends here. `SSH_CONNECTION` has the port of the other end, so
-detty looks for the process with that socket, and goes on from its parents if it is
-a direct ssh client: detty, sshd, ssh, Rex, Rex app. An `ssh` process alone proves
+deitty looks for the process with that socket, and goes on from its parents if it is
+a direct ssh client: deitty, sshd, ssh, Rex, Rex app. An `ssh` process alone proves
 nothing, because the client that holds a reverse tunnel (`ssh -R`) has such a socket
 too, while the person is elsewhere. A tunnel gives itself away: it has a second TCP
 connection, or a child process (`ProxyCommand`), or no terminal above it when it
@@ -193,7 +193,7 @@ In a container on the same computer the addresses differ, so this doesn't apply.
 
 A container on a laptop doesn't share files, although the screen is on the same
 desk. A network mount can share files across machines. VNC, RDP and browser
-terminals can still show a "local" terminal somewhere else; detty says so in its
+terminals can still show a "local" terminal somewhere else; deitty says so in its
 documentation instead of pretending to know. A terminal that runs inside the same container does share them, but that is rare, and
 a wrong "no" costs less than a wrong "yes".
 
@@ -207,10 +207,10 @@ in the first version.
 ## Asking multiplexers
 
 All commands of one program share one time limit, one second by default and five for
-the `detty` command. A tmux or Rex that hangs costs that once, however many clients
+the `deitty` command. A tmux or Rex that hangs costs that once, however many clients
 there are. The answer is then "not in time", which is not "unknown": it can change.
 
-detty itself needs about a millisecond, or some more to find such an ssh client. The
+deitty itself needs about a millisecond, or some more to find such an ssh client. The
 rest is starting `rex`, about 50 to 70 ms each on a busy Mac, so its three commands
 run at the same time. `detect_quickly()` asks nobody: an editor starts with that,
 and gets the full report from a thread.
@@ -234,11 +234,11 @@ passthrough is needed. Details that matter:
 - The answers for the "current client" (`display-message -p`) are guesses when
   several are attached, so we don't use them.
 
-**Rex.** When the server and block are known, detty asks for the block, the
+**Rex.** When the server and block are known, deitty asks for the block, the
 clients of its session, and the server. Every call uses `--autostart=false`.
 
 After loopback SSH, macOS can hide `REX_SERVER` and `REX_BLOCK` on the
-client side. If either is missing, detty verifies that a local Unix socket
+client side. If either is missing, deitty verifies that a local Unix socket
 leads to the Rex process in the ancestry. It looks for exactly one local
 terminal block whose child is the next process down that chain, often
 `login`. This identifies the block. Its viewers still determine locality.
@@ -365,22 +365,28 @@ Alacritty it is that of the engine, 0.26 where the program is 0.18.
 **xterm.js** is an engine like VTE, below, with the same rule. VS Code, Hyper and Orca are
 built with it. Before 6.1 it doesn't tell its name.
 
-### What detty doesn't take from fingerprinting
+### What deitty doesn't take from fingerprinting
 
 [A talk at 40C3](https://media.ccc.de/v/40c3-3767-fingerprinting-the-terminally-online-lies-damned-lies-and-term-xterm-256color)
-showed on 2026-12-28 how much a terminal gives away. detty takes what tells the *terminal*,
+showed on 2026-12-28 how much a terminal gives away. deitty takes what tells the *terminal*,
 and leaves out what tells the *person* or has side effects:
 
 - **Files, installed programs, browser history,** through the errors of Kitty's images: never.
+<<<<<<< HEAD
   detty asks only about an image that it sends itself, or, if a program turns that on, about
   a file that it has just created.
+||||||| 074621b
+  detty asks only about an image that it sends itself.
+=======
+  deitty asks only about an image that it sends itself.
+>>>>>>> origin/main
 - **The palette, fonts, the size of the screen, marks that stay in the terminal:** they tell
   people apart, and no program needs them to draw.
 - **The width of rare characters** tells more terminals apart
   ([ttyscan](https://github.com/jquast/ttyscan)), but draws on the screen, needs several rounds,
   and changes with versions and fonts.
 - **The time of an answer** differs between terminals and with every hop, but also with the
-  load and the network. That is no evidence for detty.
+  load and the network. That is no evidence for deitty.
 
 **VTE** is an engine, and not a terminal. Its name (`VTE(7600)`, `VTE_VERSION`) is the answer
 only if nothing names a terminal that is built with it. It never disputes such a name, and
@@ -414,7 +420,7 @@ and tmux keeps the reply to DA1, so nothing would mark the end.
 ### Clipboard and links through tmux
 
 By default (`set-clipboard external`), tmux ignores OSC 52 from programs: only tmux
-itself sets the clipboard. With `on` it accepts them and passes them on. detty reads
+itself sets the clipboard. With `on` it accepts them and passes them on. deitty reads
 the option in the same call as the clients, so the default is a certain "no".
 
 tmux sends links only to terminals that it knows to have them, and tells that list
@@ -445,7 +451,7 @@ keeps the replies, and the new one weighs them again with what it found itself.
 So a program can ask the terminal about a quick report, before it draws, and get the full
 report from `detect_again` in a thread. A round that broke off doesn't replace a full one.
 
-detty installs no signal handlers and starts no threads of its own. The program calls
+deitty installs no signal handlers and starts no threads of its own. The program calls
 it when it gains focus, is resized or resumes, and with a slow timer if it cares
 about a client that attaches with the same size. The program's own environment
 never changes after it starts, so it is not read as news.
@@ -454,23 +460,23 @@ never changes after it starts, so it is not read as news.
 
 Host names, addresses, user and device names are `Private<T>`: printing one,
 also with `{:?}`, gives `<hidden>`, and `reveal()` gives the value. Evidence text
-never contains them. The `detty` command hides them too, because people paste
+never contains them. The `deitty` command hides them too, because people paste
 its output into bug reports, and `--show-private` shows them.
 
 ## Testing
 
 Detection reads the world through one trait, `System`: variables, processes,
-files and commands. `FakeSystem` is public, so programs that use detty can test
+files and commands. `FakeSystem` is public, so programs that use deitty can test
 their own decisions. The probe is tested with recorded replies: split at every
 byte, reordered, late, missing, repeated, and mixed with keys and pastes. Names
 and addresses in tests are invented; addresses come from the documentation ranges.
 
 ## What an editor needs
 
-[red](https://github.com/codersauce/red) is the first program that will use detty.
+[red](https://github.com/codersauce/red) is the first program that will use deitty.
 Read from its sources on 2026-12-24:
 
-| Today | With detty |
+| Today | With deitty |
 |---|---|
 | Images: about 15 variables, then a query that always waits its full 60 ms and discards keys typed meanwhile | `capabilities`, ends at DA1, gives the keys back |
 | In tmux, *all* questions, also DA1, go through passthrough. With passthrough off nothing answers. | tmux answers for itself; passthrough only where it is on |
@@ -509,7 +515,7 @@ read on 2026-12-24) is the closest library, and a careful one. It has findings
 with evidence, one query bundle that ends with DA1, input returned byte for byte,
 a blocking and a Tokio version, and a good collection of recorded replies.
 
-| | qwertty | detty |
+| | qwertty | deitty |
 |---|---|---|
 | Purpose | Own the terminal session: input, output, restore | Answer questions; own nothing |
 | Environment | yes | yes |
@@ -525,12 +531,12 @@ a blocking and a Tokio version, and a good collection of recorded replies.
 - For layer 5 alone, yes: its engine already does most of what we need. But it is
   not public, and it comes with a session type that wants to own the terminal,
   which an editor with crossterm can't give it.
-- Layers 3 and 4 are the reason detty exists, and don't fit qwertty's purpose: a
+- Layers 3 and 4 are the reason deitty exists, and don't fit qwertty's purpose: a
   terminal library shouldn't have to read process tables and call `tmux`.
 
 So: a separate library, with a small probe of its own. Two things could bring them
-closer: a public matching engine in qwertty, so that detty could drop its own probe,
-and shared recorded replies, for which detty should stay close to its format.
+closer: a public matching engine in qwertty, so that deitty could drop its own probe,
+and shared recorded replies, for which deitty should stay close to its format.
 
 Ideas taken, with thanks and without copying code: findings with evidence and
 "unknown is not unsupported" (qwertty), rules with priorities and separate
@@ -546,9 +552,9 @@ entries for terminals and multiplexers (chafa), walking parent processes
 | `windows-sys`, only on Windows | MIT or Apache-2.0 | Window size, host name, and the modes and keys of the console |
 | `serde_json` | MIT or Apache-2.0 | `--json`, and reading Rex's answers |
 
-All are common, and small with the few features that detty takes from `windows-sys`. `unsafe` code stays in one module, `system`. The JSON
+All are common, and small with the few features that deitty takes from `windows-sys`. `unsafe` code stays in one module, `system`. The JSON
 output is written by hand from the report, so renaming a Rust field can't change
-the format by accident. It carries a `schema` number and the version of detty.
+the format by accident. It carries a `schema` number and the version of deitty.
 
 ## Left out of the first version
 
@@ -558,7 +564,7 @@ the format by accident. It carries a `schema` number and the version of detty.
 - utmp and systemd-logind as further signs of a login. The process tree already
   covers `sudo` and `su`, and both go stale behind a multiplexer.
 - iTerm2's `ReportVariable` (asks the user for permission).
-- Drawing, encoding images, or choosing for the program. detty says what is
+- Drawing, encoding images, or choosing for the program. deitty says what is
   possible.
 - `NO_COLOR` and `FORCE_COLOR`: they are wishes, not facts about the terminal.
 
@@ -584,7 +590,7 @@ place of the screen is "not asked". `WT_SESSION` is a hint for Windows Terminal,
 program that is started from it in another window has the variable, too.
 
 **The user.** `user_id` is only used for tmux's folder, `tmux-1000`, so it has no meaning
-on Windows. When detty lists the processes of the user there, the comparison of SIDs
+on Windows. When deitty lists the processes of the user there, the comparison of SIDs
 belongs inside `own_processes`, and no new public type is needed.
 
 **The console sits between the program and the terminal** (ConPTY), also over Windows' own
@@ -605,7 +611,7 @@ So DA1 can't be the end there, and its list isn't the terminal's. It shows who s
 |---|---|
 | starts with `61;6;7` | ConPTY, also that of Windows Terminal 1.21 |
 | `1;0` | Windows 10 and Server 2022, as ConPTY and as a window |
-| `61;1;6;…` | the old console as a window: it is the terminal, and this is how detty names it |
+| `61;1;6;…` | the old console as a window: it is the terminal, and this is how deitty names it |
 | `61;4;6;7;14;…` | Windows Terminal 1.22 and 1.23, for itself and in order |
 
 - After a list of ConPTY, the round ends with the size of the window in pixels, which is
@@ -624,8 +630,8 @@ So DA1 can't be the end there, and its list isn't the terminal's. It shows who s
   output leads to it.
 - Replies and keys come as key events (`ReadConsoleInputW`). Reading text would block when
   only the mouse has moved. What isn't a key, such as a new window size, is put back.
-- Keys that were pressed before detty asks are still in the queue as keys, and not as
-  sequences. detty translates them into what a terminal would send (`system/keys.rs`): an
+- Keys that were pressed before deitty asks are still in the queue as keys, and not as
+  sequences. deitty translates them into what a terminal would send (`system/keys.rs`): an
   arrow into `ESC [ A`, Alt with x into `ESC x`. The console marks text that is already
   translated with the key code 0. Each key counts as a read of its own.
 - `TERM` is missing on Windows, which doesn't mean "dumb" there. Whether the console takes
@@ -642,7 +648,7 @@ the times when both started have to be compared.
 Each step is one pull request, and usable by itself.
 
 1. **Passive part** (built): facts and evidence, host, environment, process tree,
-   overrides, `FakeSystem`, the `detty` command with `--json`.
+   overrides, `FakeSystem`, the `deitty` command with `--json`.
 2. **Asking multiplexers** (built): tmux and Rex, inside each other too.
 3. **The probe engine** and `ask_terminal` (built).
 4. **Known terminals** and images through tmux (built).
@@ -652,7 +658,7 @@ Each step is one pull request, and usable by itself.
 7. **Live tests on Linux** (built): tmux on private sockets, and ssh in a container,
    in CI.
 
-**What red found when it tried detty.** With detty it lost none of 59 keys that were typed
+**What red found when it tried deitty.** With deitty it lost none of 59 keys that were typed
 while it asked; before, it lost 7 to 12. Of what it lacked, 0.2.0 has the answers in a newer
 report (`detect_again`), the nearest layer (`Report::nearest`), the ends of reads
 (`Asked::read_ends`) and Windows. Still open, and possible without breaking anybody:
@@ -671,15 +677,15 @@ version, 1.88.
 
 ```sh
 cargo fmt --check && cargo clippy --all-targets -- -D warnings && cargo test
-python3 scripts/live_tmux.py target/debug/detty   # a real tmux on private sockets
+python3 scripts/live_tmux.py target/debug/deitty   # a real tmux on private sockets
 docker run --rm -v "$PWD":/src:ro -v "$TARGET":/target -w /src \
     -e CARGO_TARGET_DIR=/target rust:1.99 sh -c 'cargo test && cargo build'
-docker build -t detty-ssh-test scripts/live_ssh   # a real sshd, only in a container
-docker run --rm --init -v "$TARGET/debug/detty":/detty:ro \
-    -v "$PWD/scripts/live_ssh.sh":/live.sh:ro detty-ssh-test bash /live.sh
-docker build -t detty-terminals scripts/live_terminals   # eight real terminals, too
-docker run --rm --init --cpus 4 --shm-size 256m -v "$TARGET/debug/detty":/detty:ro \
-    -v "$PWD/scripts":/scripts:ro detty-terminals bash /scripts/live_terminals.sh
+docker build -t deitty-ssh-test scripts/live_ssh   # a real sshd, only in a container
+docker run --rm --init -v "$TARGET/debug/deitty":/deitty:ro \
+    -v "$PWD/scripts/live_ssh.sh":/live.sh:ro deitty-ssh-test bash /live.sh
+docker build -t deitty-terminals scripts/live_terminals   # eight real terminals, too
+docker run --rm --init --cpus 4 --shm-size 256m -v "$TARGET/debug/deitty":/deitty:ro \
+    -v "$PWD/scripts":/scripts:ro deitty-terminals bash /scripts/live_terminals.sh
 ```
 
 `$TARGET` is any folder for the Linux build.
@@ -694,7 +700,7 @@ tested", and that fails, too. The reports of each run are its artifacts.
 request plays back without the machine. For a new one, copy a file there and fill in
 what the report shows: the variables, the processes from this program up, the files, the
 answers of the multiplexer, the terminal's raw replies, and the right answers, which can
-differ from what detty said. Replace names, addresses and IDs with invented ones.
+differ from what deitty said. Replace names, addresses and IDs with invented ones.
 
 Invented machines accept what we imagine. The live runs found what we didn't: made-up
 cell sizes, renamed client processes, missing variables, and an option of `rex` in

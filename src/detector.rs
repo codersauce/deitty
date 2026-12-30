@@ -20,7 +20,9 @@ use crate::{
 };
 
 /// The variable with which a user overrides the answer about locality.
-const LOCALITY_VARIABLE: &str = "DETTY_LOCALITY";
+const LOCALITY_VARIABLE: &str = "DEITTY_LOCALITY";
+/// Its name until version 0.2.0, when deitty was called detty. It still works.
+const OLD_LOCALITY_VARIABLE: &str = "DETTY_LOCALITY";
 
 const NOT_ASKED: &str = "the terminal wasn't asked";
 
@@ -107,7 +109,7 @@ impl<S: System> Detector<S> {
 
     /// Decides where the screens are, for programs that have such a setting.
     ///
-    /// Without it, users can set `DETTY_LOCALITY` to `local`, `remote` or `mixed`.
+    /// Without it, users can set `DEITTY_LOCALITY` to `local`, `remote` or `mixed`.
     /// Only [`Report::locality`] changes; the screens keep what was found.
     #[must_use]
     pub fn assume_locality(mut self, locality: Overall) -> Self {
@@ -140,7 +142,7 @@ impl<S: System> Detector<S> {
     /// program can start with it and get the rest later:
     ///
     /// ```
-    /// let detector = detty::Detector::new();
+    /// let detector = deitty::Detector::new();
     /// let first = detector.detect_quickly();
     /// let rest = std::thread::spawn(move || detector.detect());
     /// // Draw something with `first`, and use the full report when it is there.
@@ -221,7 +223,10 @@ impl<S: System> Detector<S> {
                 "this program decided it",
             ));
         }
-        let locality = match self.system.variable(LOCALITY_VARIABLE)?.as_str() {
+        let (name, value) = [LOCALITY_VARIABLE, OLD_LOCALITY_VARIABLE]
+            .into_iter()
+            .find_map(|name| Some((name, self.system.variable(name)?)))?;
+        let locality = match value.as_str() {
             "local" => Overall::Local,
             "remote" => Overall::Remote,
             "mixed" => Overall::Mixed,
@@ -231,7 +236,7 @@ impl<S: System> Detector<S> {
             locality,
             Certain,
             Source::Override,
-            format!("{LOCALITY_VARIABLE} is set"),
+            format!("{name} is set"),
         ))
     }
 

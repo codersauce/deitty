@@ -8,10 +8,10 @@ use super::{CommandError, Platform, Process, System, TcpConnection, WindowSize};
 
 /// A machine described by a test.
 ///
-/// Programs that use detty can test their own decisions with it:
+/// Programs that use deitty can test their own decisions with it:
 ///
 /// ```
-/// use detty::{Detector, Locality, system::FakeSystem};
+/// use deitty::{Detector, Locality, system::FakeSystem};
 ///
 /// let system = FakeSystem::linux()
 ///     .parents(&["bash", "sshd-session"])

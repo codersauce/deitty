@@ -101,7 +101,7 @@ fn container(system: &impl System, wsl: bool) -> Fact<Container> {
             );
         }
         Platform::Windows => {
-            return claims.not_asked("detty doesn't look for containers on Windows yet");
+            return claims.not_asked("deitty doesn't look for containers on Windows yet");
         }
         Platform::Other => return claims.decide("this system isn't supported yet"),
     }
@@ -195,7 +195,7 @@ fn named_container(name: String) -> Container {
 fn machine(system: &impl System) -> Fact<Machine> {
     let mut claims = Claims::new();
     if system.platform() == Platform::Windows {
-        return claims.not_asked("detty doesn't look for virtual machines on Windows yet");
+        return claims.not_asked("deitty doesn't look for virtual machines on Windows yet");
     }
     if let Some(virtual_machine) = system.kernel_reports_virtual_machine() {
         let (machine, observation) = if virtual_machine {

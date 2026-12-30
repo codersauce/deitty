@@ -26,24 +26,24 @@ jobs:
         with:
           persist-credentials: false
       - name: Start building the image for the live check with ssh
-        run: nohup docker build --quiet --tag detty-ssh-test scripts/live_ssh > /dev/null 2>&1 &
+        run: nohup docker build --quiet --tag deitty-ssh-test scripts/live_ssh > /dev/null 2>&1 &
       - run: rustup toolchain install stable --profile minimal --component clippy,rustfmt && rustup default stable
       - run: cargo fmt --check
       - run: cargo clippy --locked --all-targets
       - run: cargo test --locked
       - run: cargo doc --locked --no-deps
-      - name: What detty says about this runner
+      - name: What deitty says about this runner
         run: cargo run --locked --quiet
       - name: Live check with tmux
         run: |
           command -v tmux || sudo apt-get install -qq -y tmux
-          python3 scripts/live_tmux.py target/debug/detty
+          python3 scripts/live_tmux.py target/debug/deitty
       - name: Live check with ssh
         run: |
           # Waits for the build that started above, or uses its result.
-          docker build --quiet --tag detty-ssh-test scripts/live_ssh
-          docker run --rm --init --volume "$PWD/target/debug/detty:/detty:ro" \
-            --volume "$PWD/scripts/live_ssh.sh:/live.sh:ro" detty-ssh-test bash /live.sh
+          docker build --quiet --tag deitty-ssh-test scripts/live_ssh
+          docker run --rm --init --volume "$PWD/target/debug/deitty:/deitty:ro" \
+            --volume "$PWD/scripts/live_ssh.sh:/live.sh:ro" deitty-ssh-test bash /live.sh
 
   # GitHub is often short of Macs. Changes by the people in WARP_USERS run on a paid
   # one from WarpBuild. All others, such as forks and bots, stay on GitHub's, and so does
@@ -63,12 +63,12 @@ jobs:
       - run: rustup toolchain install stable --profile minimal --component clippy && rustup default stable
       - run: cargo clippy --locked --all-targets
       - run: cargo test --locked
-      - name: What detty says about this runner
+      - name: What deitty says about this runner
         run: cargo run --locked --quiet
       - name: Live check with tmux
         run: |
           command -v tmux || brew install --quiet tmux
-          python3 scripts/live_tmux.py target/debug/detty
+          python3 scripts/live_tmux.py target/debug/deitty
 
   windows:
     runs-on: windows-latest
@@ -80,7 +80,7 @@ jobs:
       - run: rustup toolchain install stable --profile minimal --component clippy && rustup default stable
       - run: cargo clippy --locked --all-targets
       - run: cargo test --locked
-      - name: What detty says about this runner
+      - name: What deitty says about this runner
         run: cargo run --locked --quiet
       - name: The oldest supported Rust
         run: rustup toolchain install 1.88 --profile minimal && cargo +1.88 check --locked

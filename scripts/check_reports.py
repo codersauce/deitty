@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Checks what detty said in real terminals: check_reports.py SYSTEM FOLDER
+"""Checks what deitty said in real terminals: check_reports.py SYSTEM FOLDER
 
 FOLDER has NAME.json, and NAME-tmux.json for the same terminal with tmux in it.
 NAME.version is the version of the terminal, if the script knows it. A terminal without a
@@ -26,7 +26,7 @@ EXPECTED = {
         "xfce": ("Xfce Terminal", "local", False, False, False, False),
     },
     "macos": {
-        # It can show questions as text, so detty doesn't ask it.
+        # It can show questions as text, so deitty doesn't ask it.
         "terminal": ("Apple Terminal", "local", None, None, None, None),
         "iterm2": ("iTerm2", "local", True, True, True, True),
         "ghostty": ("Ghostty", "local", True, True, False, True),
@@ -36,14 +36,14 @@ EXPECTED = {
         "windows-terminal": ("Windows Terminal", "local", False, False, True, True),
         "console": ("Windows console", None, False, False, False, False),
     },
-    # On Windows itself, detty doesn't look yet where the screen is. ConPTY keeps images
+    # On Windows itself, deitty doesn't look yet where the screen is. ConPTY keeps images
     # away from Git Bash, and its "no" about synchronized output isn't that of mintty.
     "windows-2025": {
         "windows-terminal": ("Windows Terminal", None, False, False, True, True),
         "console": ("Windows console", None, False, False, False, False),
         "git-bash": ("mintty", None, False, False, False, None),
         "git-bash-pipes": ("mintty", None, None, None, None, None),
-        # The old console says nothing about the keyboard, and then detty waits in vain.
+        # The old console says nothing about the keyboard, and then deitty waits in vain.
         "ssh-from-console": (None, None, False, None, False, None),
         "ssh-from-git-bash": ("mintty", None, False, False, False, None),
     },
@@ -60,10 +60,10 @@ EXPECTED["windows-11-arm"] = EXPECTED["windows-2025"]
 # Windows Terminal knows Kitty's keyboard since this version. GitHub's machines have
 # different ones, and update them without a word.
 WITH_KITTY_KEYBOARD = (1, 25, 2733)
-# These don't tell their name, but give themselves away in another answer. Here detty also
+# These don't tell their name, but give themselves away in another answer. Here deitty also
 # sees their processes or variables, so the check is that the answer was seen, too.
 GIVEN_AWAY = {"alacritty": "(DA2, DA1)", "urxvt": "(DA2)", "windows-terminal": "(DA1)"}
-# These read a file that detty has created, with `--share-file`. The others refuse, don't know
+# These read a file that deitty has created, with `--share-file`. The others refuse, don't know
 # the question, or aren't asked.
 READS_OUR_FILE = {"linux": ["kitty"], "macos": ["ghostty", "iterm2", "wezterm"]}
 # These can't start on the machines in CI. They are listed, so that nobody takes them for
@@ -91,7 +91,7 @@ def evidence(path):
 
 
 def check_shared_file(system, folder, name):
-    """What is wrong about the file that detty shares, or nothing."""
+    """What is wrong about the file that deitty shares, or nothing."""
     report = folder / f"{name}-shared.json"
     if system not in READS_OUR_FILE:
         return []
@@ -153,7 +153,7 @@ def main():
         print(f"{'not tested':<11}{name}  {why}")
     if summary := os.environ.get("GITHUB_STEP_SUMMARY"):
         with open(summary, "a") as file:
-            print(f"### {system}\n\n| Terminal | Version | detty | |\n|---|---|---|---|", file=file)
+            print(f"### {system}\n\n| Terminal | Version | deitty | |\n|---|---|---|---|", file=file)
             for row in rows:
                 print("|", " | ".join(row), "|", file=file)
     sys.exit(failed)
