@@ -225,6 +225,58 @@ fn an_engine_does_not_replace_the_name_of_a_terminal_built_with_it() {
     }
 }
 
+/// Whether files are shared, after the terminal was asked to read one.
+fn shares_files(system: FakeSystem, reply: &[u8]) -> (Option<bool>, Option<Certainty>) {
+    let mut report = Detector::with_system(system.variable("TERM", "xterm-256color")).detect();
+    let file = SharedFile::create().expect("a file");
+    let mut probe = Probe::new(&report).with_shared_file(file);
+    let questions = String::from_utf8(probe.questions()).expect("text");
+    assert!(questions.contains("t=f") && questions.ends_with("\x1b[c"));
+    assert_eq!(probe.feed(reply), b"");
+    assert_eq!(probe.feed(DONE), b"");
+    assert_eq!(probe.finish(&mut report).outstanding, []);
+    let screens = report.screens.value().expect("one screen");
+    let shared = &screens[0].shares_files;
+    (shared.value().copied(), shared.certainty())
+}
+
+#[test]
+fn a_terminal_that_reads_our_file_shares_files() {
+    let unknown = || FakeSystem::linux().parents(&["bash", "some-new-terminal"]);
+    let (yes, no): (&[u8], &[u8]) = (
+        b"\x1b_Gi=4209;OK\x1b\\",
+        b"\x1b_Gi=4209;EBADF:Failed to read image file\x1b\\",
+    );
+    assert_eq!(shares_files(unknown(), yes), (Some(true), Some(Certain)));
+    // It may read no files at all, so this isn't a "no", and neither is silence.
+    assert_eq!(shares_files(unknown(), no), (None, None));
+    assert_eq!(shares_files(unknown(), b""), (None, None));
+    let kitty = || FakeSystem::linux().parents(&["bash", "kitty"]);
+    assert_eq!(shares_files(kitty(), no), shares_files(kitty(), b""));
+
+    // A container can have this one folder from outside.
+    let docker = unknown().file("/.dockerenv", "");
+    assert_eq!(shares_files(docker, yes), (Some(true), Some(Likely)));
+    // Zellij at the other end of ssh reads files itself, and they aren't the terminal's.
+    let ssh = || FakeSystem::linux().parents(&["bash", "sshd"]);
+    let zellij = [b"\x1bP>|Zellij(4403)\x1b\\", yes].concat();
+    assert_eq!(shares_files(ssh(), &zellij), shares_files(ssh(), b""));
+}
+
+#[test]
+fn no_file_is_named_unless_a_program_asks_for_it() {
+    let probe = Probe::new(&report());
+    assert!(!String::from_utf8_lossy(&probe.questions()).contains("t=f"));
+    let skipped = Probe::skipping("why").with_shared_file(SharedFile::create().expect("a file"));
+    assert_eq!(skipped.questions(), b"");
+    let in_tmux = FakeSystem::linux()
+        .variable("TERM", "tmux-256color")
+        .parents(&["bash", "tmux"]);
+    let probe = Probe::new(&Detector::with_system(in_tmux).detect())
+        .with_shared_file(SharedFile::create().expect("a file"));
+    assert!(!String::from_utf8_lossy(&probe.questions()).contains("t=f"));
+}
+
 #[test]
 fn terminals_that_would_show_the_questions_are_not_asked() {
     let of = |system| Probe::new(&Detector::with_system(system).detect()).questions();

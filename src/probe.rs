@@ -6,7 +6,7 @@
 
 mod scanner;
 
-use scanner::{FEATURE_ID, IMAGE_ID, Reply, Scanner, TRUE_COLOR_NAMES};
+use scanner::{FEATURE_ID, FILE_ID, IMAGE_ID, Reply, Scanner, TRUE_COLOR_NAMES};
 
 use crate::{
     fact::{
@@ -17,8 +17,10 @@ use crate::{
     identity::{self, Identity, Name},
     layers, quirks,
     report::{
-        CellSize, Colors, Layer, Multiplexer, MultiplexerKind, Report, Support, TerminalKind,
+        CellSize, Colors, Container, Layer, Multiplexer, MultiplexerKind, Nearest, Report, Support,
+        TerminalKind,
     },
+    shared_file::SharedFile,
 };
 
 /// Something the terminal can be asked.
@@ -32,6 +34,9 @@ pub enum Question {
     /// Placing Kitty images with Unicode characters. Few terminals know this
     /// question yet.
     KittyPlaceholders,
+    /// Whether it can read a file that this program has created. Only asked with
+    /// [`Probe::with_shared_file`].
+    SharedFile,
     /// The Kitty keyboard protocol.
     KittyKeyboard,
     /// The size of a cell in pixels.
@@ -51,6 +56,7 @@ pub enum Question {
 }
 
 impl Question {
+    /// What is always asked.
     const ALL: [Self; 10] = [
         Self::Name,
         Self::KittyGraphics,
@@ -64,7 +70,7 @@ impl Question {
         Self::Attributes,
     ];
 
-    fn bytes(self) -> String {
+    fn bytes(self, file: Option<&SharedFile>) -> String {
         match self {
             Self::Name => "\x1b[>0q".into(),
             // One pixel that is checked and not kept.
@@ -74,6 +80,7 @@ impl Question {
             Self::KittyPlaceholders => {
                 format!("\x1b_Ga=q,i={FEATURE_ID},e=T,U=1\x1b\\")
             }
+            Self::SharedFile => file.map_or_else(String::new, |file| file.question(FILE_ID)),
             Self::KittyKeyboard => "\x1b[?u".into(),
             Self::CellSize => "\x1b[16t".into(),
             Self::SynchronizedOutput => "\x1b[?2026$p".into(),
@@ -155,6 +162,9 @@ impl Asked {
 pub struct Probe {
     scanner: Scanner,
     round: Round,
+    in_multiplexer: bool,
+    /// It has to stay until the terminal has answered.
+    file: Option<SharedFile>,
 }
 
 impl Probe {
@@ -162,13 +172,15 @@ impl Probe {
     /// show them as text isn't asked.
     #[must_use]
     pub fn new(report: &Report) -> Self {
-        match reason_to_skip(report) {
-            Some(why) => Self::skipping(why),
-            None => Self::with(Round {
-                asked: Question::ALL.to_vec(),
-                ..Round::default()
-            }),
+        if let Some(why) = reason_to_skip(report) {
+            return Self::skipping(why);
         }
+        let mut probe = Self::with(Round {
+            asked: Question::ALL.to_vec(),
+            ..Round::default()
+        });
+        probe.in_multiplexer = matches!(report.nearest(), Some(Nearest::Multiplexer(_)));
+        probe
     }
 
     /// A probe that asks nothing, with the reason.
@@ -183,7 +195,32 @@ impl Probe {
         Self {
             scanner: Scanner::default(),
             round,
+            in_multiplexer: false,
+            file: None,
         }
+    }
+
+    /// Also asks whether the terminal can read this file, which proves that both see the
+    /// same files. Then images can be sent as file names. The answer goes to
+    /// [`Screen::shares_files`](crate::Screen::shares_files).
+    ///
+    /// Only "yes" says something: terminals can refuse to read files at all. A multiplexer
+    /// would answer for itself, so it isn't asked.
+    ///
+    /// ```no_run
+    /// # let report = detty::Detector::new().detect_quickly();
+    /// let mut probe = detty::Probe::new(&report);
+    /// if let Ok(file) = detty::SharedFile::create() {
+    ///     probe = probe.with_shared_file(file);
+    /// }
+    /// ```
+    #[must_use]
+    pub fn with_shared_file(mut self, file: SharedFile) -> Self {
+        if !self.round.asked.is_empty() && !self.in_multiplexer {
+            self.round.asked.insert(0, Question::SharedFile);
+            self.file = Some(file);
+        }
+        self
     }
 
     /// Nothing is between this program and the terminal, whatever the replies look like.
@@ -197,7 +234,7 @@ impl Probe {
     pub fn questions(&self) -> Vec<u8> {
         let asked = self.round.asked.iter();
         asked
-            .flat_map(|question| question.bytes().into_bytes())
+            .flat_map(|question| question.bytes(self.file.as_ref()).into_bytes())
             .collect()
     }
 
@@ -350,6 +387,7 @@ impl Round {
                 (Question::TrueColor, Reply::TrueColor(known)) => Some(*known),
                 (Question::KittyPlaceholders, Reply::KittyPlaceholders(known)) => *known,
                 (Question::KittyGraphics, Reply::KittyGraphics(accepted)) => Some(*accepted),
+                (Question::SharedFile, Reply::SharedFile(could)) => Some(*could),
                 (Question::CellSize, Reply::CellSize { width, height }) => {
                     Some(*width > 0 && *height > 0)
                 }
@@ -390,6 +428,7 @@ impl Round {
             let version = None;
             add_name(report, Identity { name, version }, certainty, seen);
         }
+        add_shared_files(report, asked.reaction(Question::SharedFile));
         quirks::add_to(report);
         let nearest = report.nearest_name();
         let name = nearest.as_ref().map(|(name, _)| *name);
@@ -609,6 +648,37 @@ fn add_name(report: &mut Report, identity: Identity, certainty: Certainty, seen:
                     screen.path.insert(nearest, Layer::Multiplexer(found));
                 }
             }
+        }
+    });
+}
+
+/// Says that the terminal sees the same files, if it could read ours.
+fn add_shared_files(report: &mut Report, reaction: Reaction) {
+    // One at the other end of ssh is only known by its answer.
+    if matches!(report.nearest(), Some(Nearest::Multiplexer(_))) {
+        return;
+    }
+    // A container can share this folder and no other.
+    let certainty = match report.host.container.value() {
+        None | Some(Container::None) => Certain,
+        Some(_) => Likely,
+    };
+    report.screens.change(|screens| {
+        let [screen] = screens.as_mut_slice() else {
+            return;
+        };
+        match reaction {
+            Reaction::Confirmed => screen.shares_files.weigh(Fact::known(
+                true,
+                certainty,
+                Source::Terminal,
+                "it could read a file that this program has created",
+            )),
+            Reaction::Refused => screen.shares_files.note(
+                Source::Terminal,
+                "it didn't read a file that this program has created, or reads none at all",
+            ),
+            _ => {}
         }
     });
 }

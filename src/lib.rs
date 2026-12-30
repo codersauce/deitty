@@ -44,6 +44,7 @@ mod programs;
 mod quirks;
 mod report;
 mod screens;
+mod shared_file;
 pub mod system;
 mod viewpoint;
 
@@ -56,6 +57,7 @@ pub use report::{
     Multiplexer, MultiplexerKind, Nearest, Overall, Passthrough, Report, Screen, Support, Terminal,
     TerminalKind, Transport,
 };
+pub use shared_file::SharedFile;
 pub use system::WindowSize;
 
 /// Compiles the example in the README.

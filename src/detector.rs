@@ -14,6 +14,7 @@ use crate::{
     quirks,
     report::{Capabilities, CellSize, Found, Overall, Report},
     screens::{self, Explorer, Surroundings},
+    shared_file::SharedFile,
     system::{Platform, RealSystem, System, Tty, WindowSize},
     viewpoint::Viewpoint,
 };
@@ -36,6 +37,7 @@ pub struct Detector<S = RealSystem> {
     system: S,
     locality: Option<Overall>,
     asking_limit: Option<Duration>,
+    shares_a_file: bool,
 }
 
 impl Default for Detector {
@@ -76,6 +78,11 @@ impl Detector {
             Ok(tty) => tty,
             Err(why) => return Probe::skipping(why).finish(report),
         };
+        if self.shares_a_file
+            && let Ok(file) = SharedFile::create()
+        {
+            probe = probe.with_shared_file(file);
+        }
         let mut typed = Vec::new();
         let result = tty.converse(&mut probe, limit, &mut typed);
         let mut asked = probe.finish(report);
@@ -94,6 +101,7 @@ impl<S: System> Detector<S> {
             system,
             locality: None,
             asking_limit: Some(DEFAULT_ASKING_LIMIT),
+            shares_a_file: false,
         }
     }
 
@@ -115,6 +123,15 @@ impl<S: System> Detector<S> {
     #[must_use]
     pub const fn ask_multiplexers(mut self, limit: Option<Duration>) -> Self {
         self.asking_limit = limit;
+        self
+    }
+
+    /// Lets [`ask_terminal`](Self::ask_terminal) create a [`SharedFile`] and ask the terminal
+    /// to read it. This is off unless a program turns it on, because it writes a file.
+    /// See [`Probe::with_shared_file`] for what the answer says.
+    #[must_use]
+    pub const fn share_a_file(mut self, yes: bool) -> Self {
+        self.shares_a_file = yes;
         self
     }
 

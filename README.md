@@ -73,6 +73,8 @@ println!("local: {local}, images: {images}, typed meanwhile: {:?}", asked.typed)
 - `detect_again` returns a new report if somebody came or left. It keeps what the terminal
   answered, if that still holds.
 - `Probe` asks the terminal for programs that read their input themselves.
+- `share_a_file` proves that the terminal sees the same files, by letting it read a temporary
+  one. It is off unless you turn it on.
 - `system::FakeSystem` describes a machine for your tests.
 
 [The design](docs/DESIGN.md) explains how it decides, and compares detty with
