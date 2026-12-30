@@ -16,11 +16,12 @@ const HELP: &str = "\
 Shows where this program runs, what shows it, whether the screen is on this
 machine, and what the terminal can do, with the evidence for each answer.
 
-Usage: deitty [--json] [--show-private] [--no-asking]
+Usage: deitty [--json] [--show-private] [--no-asking] [--share-file]
 
   --json          print JSON
   --show-private  show host names and addresses, which are hidden otherwise
   --no-asking     don't ask tmux, rex or the terminal
+  --share-file    create a temporary file, and ask the terminal to read it
   --version       print the version
   --help          print this help
 
@@ -31,12 +32,13 @@ fn main() -> ExitCode {
     let mut as_json = false;
     let mut privacy = Privacy::Hide;
     let mut asking = true;
-    let detector = Detector::new().ask_multiplexers(Some(ASKING_LIMIT));
+    let mut detector = Detector::new().ask_multiplexers(Some(ASKING_LIMIT));
     for argument in std::env::args().skip(1) {
         match argument.as_str() {
             "--json" => as_json = true,
             "--show-private" => privacy = Privacy::Show,
             "--no-asking" => asking = false,
+            "--share-file" => detector = detector.share_a_file(true),
             "--version" | "-V" => return print(&format!("deitty {}\n", env!("CARGO_PKG_VERSION"))),
             "--help" | "-h" => return print(HELP),
             _ => {

@@ -16,6 +16,7 @@ mkdir -p "$HOME" "$XDG_RUNTIME_DIR" /out && chmod 700 "$XDG_RUNTIME_DIR"
 cat > /inside.sh <<'INSIDE'
 #!/bin/sh
 /deitty --json > "/out/$1.json"
+/deitty --json --share-file > "/out/$1-shared.json"
 /deitty > "/out/$1.txt"
 tmux -L "$1" -f /dev/null new-session "/deitty --json > /out/$1-tmux.json"
 touch "/out/$1.done"

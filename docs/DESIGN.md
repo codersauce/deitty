@@ -313,9 +313,22 @@ passes that on through the kernel and in its own answer, as if it had been measu
 - `select`, not `poll`: macOS doesn't support `poll` on `/dev/tty`.
 - **The clipboard** (OSC 52) is number 52 in the reply to DA1, for example from
   Ghostty, foot and tmux. Its absence says nothing, so that is unknown.
-- **Shared memory** (Kitty `t=s`, not built yet) proves that the terminal shares this
-  machine's memory. It will be off unless asked for, because it creates an object on
-  the system.
+- **A shared file** (Kitty `t=f`), only with `share_a_file` or `--share-file`, because it
+  writes to the disk. deitty creates a file with a random name and one black pixel in the
+  folder for temporary files, asks the terminal to check it as an image (`a=q`, nothing is
+  drawn or kept), and removes it.
+  - "OK" proves that both see the same files there: certain, and likely in a container, which
+    can have only this folder from outside. In our nightly run, kitty, Ghostty, iTerm2 and
+    WezTerm read it.
+  - Any other answer is only noted. kitty refuses with `harden_graphics_protocol`, Konsole
+    always does, and most terminals don't know the question.
+  - It isn't asked in a multiplexer, which would read the file itself.
+  - The terminal learns the path, also over ssh. That is the folder and a random number.
+  - kitty 1.0 adds `t=F`, where a program first proves that it knows the file, against the
+    misuse below. Ours is our own, so `t=f` tells nothing new, and the other terminals know
+    only that.
+- **Shared memory** (Kitty `t=s`, not built yet) would prove the same for this machine's
+  memory, also only if asked for.
 
 Colors of the theme and mode 2031 aren't asked yet.
 
@@ -359,7 +372,8 @@ showed on 2026-12-28 how much a terminal gives away. deitty takes what tells the
 and leaves out what tells the *person* or has side effects:
 
 - **Files, installed programs, browser history,** through the errors of Kitty's images: never.
-  deitty asks only about an image that it sends itself.
+  deitty asks only about an image that it sends itself, or, if a program turns that on, about
+  a file that it has just created.
 - **The palette, fonts, the size of the screen, marks that stay in the terminal:** they tell
   people apart, and no program needs them to draw.
 - **The width of rare characters** tells more terminals apart

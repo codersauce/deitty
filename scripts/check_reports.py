@@ -63,6 +63,9 @@ WITH_KITTY_KEYBOARD = (1, 25, 2733)
 # These don't tell their name, but give themselves away in another answer. Here deitty also
 # sees their processes or variables, so the check is that the answer was seen, too.
 GIVEN_AWAY = {"alacritty": "(DA2, DA1)", "urxvt": "(DA2)", "windows-terminal": "(DA1)"}
+# These read a file that deitty has created, with `--share-file`. The others refuse, don't know
+# the question, or aren't asked.
+READS_OUR_FILE = {"linux": ["kitty"], "macos": ["ghostty", "iterm2", "wezterm"]}
 # These can't start on the machines in CI. They are listed, so that nobody takes them for
 # tested, but don't fail the run every night.
 CANT_START = {
@@ -87,6 +90,20 @@ def evidence(path):
     return json.dumps(screen["path"][-1]["kind"]["evidence"])
 
 
+def check_shared_file(system, folder, name):
+    """What is wrong about the file that deitty shares, or nothing."""
+    report = folder / f"{name}-shared.json"
+    if system not in READS_OUR_FILE:
+        return []
+    if not report.exists() or not report.stat().st_size:
+        return ["no report with a shared file"]
+    [screen] = json.loads(report.read_text())["screens"]["value"]
+    could = "it could read a file" in json.dumps(screen["shares_files"])
+    if could != (name in READS_OUR_FILE[system]):
+        return [f"{'read' if could else 'did not read'} the shared file"]
+    return [] if not could or screen["shares_files"].get("value") else ["files aren't shared"]
+
+
 def check(system, folder, name, expected):
     """What to say about one terminal, and why."""
     wrong = []
@@ -97,6 +114,7 @@ def check(system, folder, name, expected):
         wrong.append(f"{said}, not {expected}")
     if name in GIVEN_AWAY and GIVEN_AWAY[name] not in evidence(direct):
         wrong.append(f"no evidence from {GIVEN_AWAY[name]}")
+    wrong += check_shared_file(system, folder, name)
     if name not in WITHOUT_TMUX.get(system, []):
         in_tmux = folder / f"{name}-tmux.json"
         if not in_tmux.exists() or not in_tmux.stat().st_size:

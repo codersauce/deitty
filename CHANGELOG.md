@@ -4,6 +4,15 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 versions follow [Semantic Versioning](https://semver.org/). Before 1.0, a new minor
 version can change the interface.
 
+## [Unreleased]
+
+### Added
+
+- `Detector::share_a_file` and `deitty --share-file`, off unless asked for: deitty creates a
+  temporary file and asks the terminal to read it. If it can, `Screen::shares_files` is "yes"
+  with proof, and images can be sent as file names. For programs with `Probe`:
+  `SharedFile` and `Probe::with_shared_file`.
+
 ## [0.3.0] - 2026-12-30
 
 **detty is now called deitty**, with a name like those of other tty programs. The crate, the

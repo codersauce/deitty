@@ -17,6 +17,8 @@ const PASTE_END: &[u8] = b"\x1b[201~";
 pub(super) const IMAGE_ID: &str = "4207";
 /// The number of the question about image features.
 pub(super) const FEATURE_ID: &str = "4208";
+/// The number of the question about a file.
+pub(super) const FILE_ID: &str = "4209";
 
 /// `RGB` and `Tc` in hexadecimal, the names of the capability for 24-bit color.
 pub(super) const TRUE_COLOR_NAMES: [&str; 2] = ["524742", "5463"];
@@ -31,6 +33,8 @@ pub(super) enum Reply {
     /// Whether Unicode placeholders are supported, or nothing if the terminal
     /// doesn't know the question.
     KittyPlaceholders(Option<bool>),
+    /// Whether the terminal could read our file.
+    SharedFile(bool),
     /// The Kitty keyboard protocol is there.
     KittyKeyboard,
     /// Height and width of a cell in pixels.
@@ -248,6 +252,9 @@ fn images(content: &str) -> Option<Reply> {
     let has = |wanted: &str| keys.split(',').any(|key| key == wanted);
     if has(&format!("i={IMAGE_ID}")) {
         return Some(Reply::KittyGraphics(message == "OK"));
+    }
+    if has(&format!("i={FILE_ID}")) {
+        return Some(Reply::SharedFile(message == "OK"));
     }
     has(&format!("i={FEATURE_ID}"))
         .then(|| Reply::KittyPlaceholders((message == "OK" && has("e=T")).then(|| has("U=1"))))
