@@ -318,7 +318,8 @@ passes that on through the kernel and in its own answer, as if it had been measu
   folder for temporary files, asks the terminal to check it as an image (`a=q`, nothing is
   drawn or kept), and removes it.
   - "OK" proves that both see the same files there: certain, and likely in a container, which
-    can have only this folder from outside.
+    can have only this folder from outside. In our nightly run, kitty, Ghostty, iTerm2 and
+    WezTerm read it.
   - Any other answer is only noted. kitty refuses with `harden_graphics_protocol`, Konsole
     always does, and most terminals don't know the question.
   - It isn't asked in a multiplexer, which would read the file itself.

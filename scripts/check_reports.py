@@ -65,7 +65,7 @@ WITH_KITTY_KEYBOARD = (1, 25, 2733)
 GIVEN_AWAY = {"alacritty": "(DA2, DA1)", "urxvt": "(DA2)", "windows-terminal": "(DA1)"}
 # These read a file that detty has created, with `--share-file`. The others refuse, don't know
 # the question, or aren't asked.
-READS_OUR_FILE = {"linux": ["kitty"], "macos": ["ghostty", "wezterm"]}
+READS_OUR_FILE = {"linux": ["kitty"], "macos": ["ghostty", "iterm2", "wezterm"]}
 # These can't start on the machines in CI. They are listed, so that nobody takes them for
 # tested, but don't fail the run every night.
 CANT_START = {
