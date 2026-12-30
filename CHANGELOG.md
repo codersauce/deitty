@@ -19,6 +19,12 @@ version can change the interface.
   unknown, because Orca can show its sessions on another machine.
 - Rex at the other end of an ssh login is known by `TERM=xterm-rex`, without asking the
   terminal.
+- `Question::Model` (DA2), and with it terminals that don't tell their name, also over ssh:
+  rxvt-unicode, xterm.js, Alacritty as a hint, and GNU Screen. Windows Terminal is known by its
+  list of features (DA1), which detty has always asked for.
+- `TerminalKind::XtermJs`: a terminal that is built with xterm.js, if nothing tells which one,
+  for example VS Code at the other end of an ssh login.
+- 24-bit color is known for Alacritty, Hyper, VS Code and xterm.js.
 - WSL with a kernel that doesn't name Microsoft is known by the folder `/run/WSL`, also with
   `sudo`, or by `WSL_DISTRO_NAME` or `WSL_INTEROP`. So detty knows there, too, that Windows uses
   different paths.

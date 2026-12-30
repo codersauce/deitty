@@ -11,7 +11,7 @@ use scanner::{FEATURE_ID, IMAGE_ID, Reply, Scanner, TRUE_COLOR_NAMES};
 use crate::{
     fact::{
         Answer,
-        Certainty::{Certain, Hint, Likely},
+        Certainty::{self, Certain, Hint, Likely},
         Claims, Fact, Source,
     },
     identity::{self, Identity, Name},
@@ -40,6 +40,8 @@ pub enum Question {
     SynchronizedOutput,
     /// 24-bit color (XTGETTCAP).
     TrueColor,
+    /// Its model (DA2). Some terminals that don't tell their name give themselves away here.
+    Model,
     /// The size of the window in pixels. Windows can answer DA1 before the terminal has
     /// answered the rest, and then this is the last reply.
     WindowSize,
@@ -49,7 +51,7 @@ pub enum Question {
 }
 
 impl Question {
-    const ALL: [Self; 9] = [
+    const ALL: [Self; 10] = [
         Self::Name,
         Self::KittyGraphics,
         Self::KittyPlaceholders,
@@ -57,6 +59,7 @@ impl Question {
         Self::CellSize,
         Self::SynchronizedOutput,
         Self::TrueColor,
+        Self::Model,
         Self::WindowSize,
         Self::Attributes,
     ];
@@ -78,6 +81,7 @@ impl Question {
             Self::TrueColor => TRUE_COLOR_NAMES
                 .map(|name| format!("\x1bP+q{name}\x1b\\"))
                 .concat(),
+            Self::Model => "\x1b[>c".into(),
             Self::WindowSize => "\x1b[14t".into(),
             Self::Attributes => "\x1b[c".into(),
         }
@@ -261,6 +265,13 @@ impl Round {
         })
     }
 
+    fn model(&self) -> Option<&[u16]> {
+        self.terminal_replies().find_map(|reply| match reply {
+            Reply::Model(numbers) => Some(numbers.as_slice()),
+            _ => None,
+        })
+    }
+
     /// Whether the console of Windows has answered in place of the terminal (ConPTY).
     fn is_intercepted(&self) -> bool {
         !self.console_is_terminal && self.attributes().is_some_and(quirks::is_console_in_between)
@@ -283,7 +294,8 @@ impl Round {
         };
         let is_from_console = move |(at, reply): (usize, &Reply)| {
             end.is_some_and(|end| {
-                at == end || at < end && matches!(reply, Reply::SynchronizedOutput(_))
+                at == end
+                    || at < end && matches!(reply, Reply::SynchronizedOutput(_) | Reply::Model(_))
             })
         };
         self.replies
@@ -332,6 +344,7 @@ impl Round {
             .find_map(|reply| match (question, reply) {
                 (Question::Name, Reply::Name(_))
                 | (Question::KittyKeyboard, Reply::KittyKeyboard)
+                | (Question::Model, Reply::Model(_))
                 | (Question::WindowSize, Reply::WindowSize)
                 | (Question::Attributes, Reply::Attributes(_)) => Some(true),
                 (Question::TrueColor, Reply::TrueColor(known)) => Some(*known),
@@ -367,9 +380,15 @@ impl Round {
             _ => None,
         });
         if let Some(identity) = name {
-            add_name(report, identity);
+            let (certainty, seen) = identity.seen();
+            add_name(report, identity, certainty, seen.unwrap_or(SAID_SO));
         } else if self.is_console_window() {
             name_console(report);
+        } else if let Some((name, certainty, seen)) =
+            identity::by_other_answers(self.model(), self.attributes())
+        {
+            let version = None;
+            add_name(report, Identity { name, version }, certainty, seen);
         }
         quirks::add_to(report);
         let nearest = report.nearest_name();
@@ -535,14 +554,13 @@ fn support(reaction: Reaction) -> Fact<Support> {
     }
 }
 
+const SAID_SO: &str = "it was asked, and said so";
+
 /// The name belongs to the nearest layer: the multiplexer, or else the terminal.
-fn add_name(report: &mut Report, identity: Identity) {
-    let said = "it was asked, and said so";
-    let (certainty, seen) = identity.seen();
+fn add_name(report: &mut Report, identity: Identity, certainty: Certainty, seen: &str) {
     let Identity { name, version } = identity;
-    let version = version.map(|version| told(version, said));
+    let version = version.map(|version| told(version, SAID_SO));
     let add_to = |multiplexer: &mut Multiplexer, kind| {
-        let seen = seen.unwrap_or(said);
         multiplexer
             .kind
             .weigh(Fact::known(kind, certainty, Source::Terminal, seen));
@@ -563,15 +581,16 @@ fn add_name(report: &mut Report, identity: Identity) {
         match name {
             Name::Terminal(kind) => {
                 if let Some(Layer::Terminal(terminal)) = screen.path.last_mut() {
-                    let is_exact = |known: &TerminalKind| quirks::is_built_with_vte(*known);
-                    if kind == TerminalKind::Vte && terminal.kind.value().is_some_and(is_exact) {
-                        // The version is that of VTE, too.
-                        terminal
-                            .kind
-                            .note(Source::Terminal, "it says that it is VTE");
+                    let is_exact = |known: &TerminalKind| quirks::engine(*known) == Some(kind);
+                    if terminal.kind.value().is_some_and(is_exact) {
+                        // A version is that of the engine, too.
+                        let observation = format!("it answers as its engine: {kind}");
+                        terminal.kind.note(Source::Terminal, observation);
                         return;
                     }
-                    terminal.kind.weigh(told(kind, said));
+                    terminal
+                        .kind
+                        .weigh(Fact::known(kind, certainty, Source::Terminal, seen));
                     if let Some(version) = version.clone() {
                         terminal.version.weigh(version);
                     }

@@ -476,8 +476,8 @@ named! {
 named! {
     /// Which terminal.
     ///
-    /// [`Vte`](Self::Vte) is an engine that many terminals are built with. It is the answer
-    /// only if nothing tells which of them this is.
+    /// [`Vte`](Self::Vte) and [`XtermJs`](Self::XtermJs) are engines that many terminals are
+    /// built with. They are the answer only if nothing tells which of them this is.
     TerminalKind {
         Alacritty => "Alacritty",
         AppleTerminal => "Apple Terminal",
@@ -506,6 +506,7 @@ named! {
         WindowsTerminal => "Windows Terminal",
         Xfce4Terminal => "Xfce Terminal",
         Xterm => "xterm",
+        XtermJs => "xterm.js terminal",
         Zed => "Zed",
     }
 }
