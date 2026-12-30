@@ -60,6 +60,9 @@ EXPECTED["windows-11-arm"] = EXPECTED["windows-2025"]
 # Windows Terminal knows Kitty's keyboard since this version. GitHub's machines have
 # different ones, and update them without a word.
 WITH_KITTY_KEYBOARD = (1, 25, 2733)
+# These don't tell their name, but give themselves away in another answer. Here detty also
+# sees their processes or variables, so the check is that the answer was seen, too.
+GIVEN_AWAY = {"alacritty": "(DA2, DA1)", "urxvt": "(DA2)", "windows-terminal": "(DA1)"}
 # These can't start on the machines in CI. They are listed, so that nobody takes them for
 # tested, but don't fail the run every night.
 CANT_START = {
@@ -78,6 +81,12 @@ def read(path):
     return screen["path"][-1]["kind"].get("value"), report["locality"].get("value"), *can
 
 
+def evidence(path):
+    """Everything that was seen about the kind of the terminal."""
+    [screen] = json.loads(path.read_text())["screens"]["value"]
+    return json.dumps(screen["path"][-1]["kind"]["evidence"])
+
+
 def check(system, folder, name, expected):
     """What to say about one terminal, and why."""
     wrong = []
@@ -86,6 +95,8 @@ def check(system, folder, name, expected):
         return "not tested", "no report"
     if (said := read(direct)) != expected:
         wrong.append(f"{said}, not {expected}")
+    if name in GIVEN_AWAY and GIVEN_AWAY[name] not in evidence(direct):
+        wrong.append(f"no evidence from {GIVEN_AWAY[name]}")
     if name not in WITHOUT_TMUX.get(system, []):
         in_tmux = folder / f"{name}-tmux.json"
         if not in_tmux.exists() or not in_tmux.stat().st_size:

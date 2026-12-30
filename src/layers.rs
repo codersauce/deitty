@@ -270,7 +270,9 @@ fn terminal<S: System>(viewpoint: &Viewpoint<'_, S>, nearest: Option<Recognised>
         told = Some((*kind, version.clone()));
     }
     environment::claim_terminal(viewpoint, &mut claims);
-    claims.prefer_exact(&TerminalKind::Vte, |kind| quirks::is_built_with_vte(*kind));
+    for engine in [TerminalKind::Vte, TerminalKind::XtermJs] {
+        claims.prefer_exact(&engine, |kind| quirks::engine(*kind) == Some(engine));
+    }
 
     let kind = claims.decide("nothing names the terminal");
     let version = match (kind.value(), told) {

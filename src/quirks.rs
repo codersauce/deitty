@@ -20,12 +20,16 @@ use crate::{
 /// The first version of kitty with Unicode placeholders.
 const KITTY_WITH_PLACEHOLDERS: (u32, u32) = (0, 28);
 
-/// Whether this terminal is built with VTE, and says only that when it is asked.
-pub(crate) const fn is_built_with_vte(kind: TerminalKind) -> bool {
-    matches!(
-        kind,
-        TerminalKind::GnomeTerminal | TerminalKind::Xfce4Terminal
-    )
+/// What this terminal is built with, if it answers with the name of that when it is asked.
+pub(crate) const fn engine(kind: TerminalKind) -> Option<TerminalKind> {
+    match kind {
+        TerminalKind::GnomeTerminal | TerminalKind::Xfce4Terminal => Some(TerminalKind::Vte),
+        TerminalKind::Hyper | TerminalKind::Orca | TerminalKind::VsCode => {
+            Some(TerminalKind::XtermJs)
+        }
+        TerminalKind::Zed => Some(TerminalKind::Alacritty),
+        _ => None,
+    }
 }
 
 /// Whether Kitty images can be placed with Unicode characters.
@@ -60,8 +64,8 @@ fn iterm2_images(name: Name) -> Option<Support> {
 }
 
 /// Whether the terminal shows links. Terminals ignore them if they can't, so a wrong
-/// "no" would cost more than an "unknown", and the others are unknown. So is VTE, where
-/// each terminal has to turn them on.
+/// "no" would cost more than an "unknown", and the others are unknown. So are VTE and
+/// xterm.js, where that is up to each terminal.
 fn hyperlinks(name: Name) -> Option<Support> {
     matches!(
         name,
@@ -99,11 +103,16 @@ pub(crate) fn add_to(report: &mut Report) {
     if !matches!(name, Some(Name::Multiplexer(_))) {
         add(&mut can.hyperlinks, name.and_then(hyperlinks));
     }
-    // They don't say so in any variable, and don't know the question.
+    // They don't know the question, and a variable doesn't cross ssh.
     if matches!(
         name,
         Some(Name::Terminal(
-            TerminalKind::WindowsConsole | TerminalKind::WindowsTerminal
+            TerminalKind::Alacritty
+                | TerminalKind::Hyper
+                | TerminalKind::VsCode
+                | TerminalKind::WindowsConsole
+                | TerminalKind::WindowsTerminal
+                | TerminalKind::XtermJs
         ))
     ) && can.colors.value() != Some(&Colors::TrueColor)
     {

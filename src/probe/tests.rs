@@ -148,6 +148,83 @@ fn vte_does_not_replace_the_name_of_a_terminal_built_with_it() {
     assert_eq!(ask(other.variable("KONSOLE_VERSION", "250402")), vte);
 }
 
+/// The nearest layer, and what it can do, after a terminal has answered.
+fn nearest(system: FakeSystem, replies: &[u8]) -> (Option<Name>, Option<Colors>, Vec<String>) {
+    let mut report = Detector::with_system(system.variable("TERM", "xterm-256color")).detect();
+    let mut probe = Probe::new(&report);
+    assert_eq!(probe.feed(replies), b"");
+    assert_eq!(probe.finish(&mut report).outstanding, []);
+    let evidence = match report.nearest() {
+        Some(crate::Nearest::Terminal(terminal)) => terminal.kind.evidence(),
+        _ => &[],
+    };
+    (
+        report.nearest_name().map(|(name, _)| name),
+        report.capabilities.colors.value().copied(),
+        evidence.iter().map(|one| one.observation.clone()).collect(),
+    )
+}
+
+#[test]
+fn terminals_that_do_not_tell_their_name_are_known_over_ssh() {
+    let ssh = || FakeSystem::linux().parents(&["bash", "sshd"]);
+    for (replies, expected, colors) in [
+        (
+            "\x1b[>0;10;1c\x1b[?61;4;6;7;14;21;22;23;24;28;32;42;52c",
+            Name::Terminal(TerminalKind::WindowsTerminal),
+            Colors::TrueColor,
+        ),
+        (
+            "\x1b[>0;276;0c\x1b[?1;2c",
+            Name::Terminal(TerminalKind::XtermJs),
+            Colors::TrueColor,
+        ),
+        (
+            "\x1bP>|xterm.js(6.1.0)\x1b\\\x1b[>0;276;0c\x1b[?1;2c",
+            Name::Terminal(TerminalKind::XtermJs),
+            Colors::TrueColor,
+        ),
+        (
+            "\x1b[>0;2601;1c\x1b[?6c",
+            Name::Terminal(TerminalKind::Alacritty),
+            Colors::TrueColor,
+        ),
+        (
+            "\x1b[>85;95;0c\x1b[?1;2c",
+            Name::Terminal(TerminalKind::Urxvt),
+            Colors::Palette256,
+        ),
+        (
+            "\x1b[>83;50001;0c\x1b[?1;2c",
+            Name::Multiplexer(MultiplexerKind::Screen),
+            Colors::Palette256,
+        ),
+    ] {
+        let (name, found, _) = nearest(ssh(), replies.as_bytes());
+        assert_eq!((name, found), (Some(expected), Some(colors)), "{replies:?}");
+    }
+}
+
+#[test]
+fn an_engine_does_not_replace_the_name_of_a_terminal_built_with_it() {
+    let xterm_js = b"\x1bP>|xterm.js(6.1.0)\x1b\\\x1b[>0;276;0c\x1b[?1;2c";
+    let alacritty = b"\x1b[>0;2501;1c\x1b[?6c";
+    for (program, replies, expected) in [
+        ("vscode", &xterm_js[..], TerminalKind::VsCode),
+        ("Orca", xterm_js, TerminalKind::Orca),
+        ("Hyper", xterm_js, TerminalKind::Hyper),
+        ("zed", alacritty, TerminalKind::Zed),
+    ] {
+        let system = FakeSystem::linux().variable("TERM_PROGRAM", program);
+        let (name, _, evidence) = nearest(system, replies);
+        assert_eq!(name, Some(Name::Terminal(expected)));
+        assert!(
+            evidence.iter().any(|one| one.contains("engine")),
+            "{evidence:?}"
+        );
+    }
+}
+
 #[test]
 fn terminals_that_would_show_the_questions_are_not_asked() {
     let of = |system| Probe::new(&Detector::with_system(system).detect()).questions();
@@ -273,10 +350,11 @@ fn links_are_known_as_soon_as_the_terminal_has_a_name() {
     assert_eq!(report.capabilities.hyperlinks.value(), None);
 }
 
-/// The bytes are from Windows Server 2025 and 2022, with mintty as the terminal.
+/// The bytes are from Windows Server 2025 and 2022, with mintty as the terminal. DA2 is from
+/// the source of the console.
 #[test]
 fn the_windows_console_in_between_does_not_answer_for_the_terminal() {
-    let console: &[u8] = b"\x1b[?2026;0$y\x1b[?61;6;7;21;22;23;24;28;32;42c";
+    let console: &[u8] = b"\x1b[?2026;0$y\x1b[>0;10;1c\x1b[?61;6;7;21;22;23;24;28;32;42c";
     let mintty: &[u8] = b"\x1bP>|mintty 3.8.3\x1b\\\x1b[6;14;7t";
     let last: &[u8] = b"\x1b[4;378;700t";
     let mut probe = Probe::new(&report());
@@ -302,6 +380,7 @@ fn the_windows_console_in_between_does_not_answer_for_the_terminal() {
         (Question::KittyKeyboard, Reaction::Silent),
         (Question::KittyGraphics, Reaction::Intercepted),
         (Question::SynchronizedOutput, Reaction::Intercepted),
+        (Question::Model, Reaction::Intercepted),
         (Question::Attributes, Reaction::Intercepted),
     ] {
         assert_eq!(asked.reaction(question), reaction, "{question:?}");

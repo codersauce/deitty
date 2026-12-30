@@ -25,7 +25,7 @@
     "machine": "WSL (certain)",
     "inside": [],
     "screens": [
-      ["Windows Terminal (hint)"]
+      ["Windows Terminal (likely)"]
     ],
     "locality": "local (hint)",
     "window": "110x30 cells, 0x0 pixels (certain)",

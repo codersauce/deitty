@@ -331,8 +331,42 @@ more, and a terminal that isn't in the table is unknown.
 | Unicode placeholders: no, although Kitty images are accepted | WezTerm, Konsole, contour, iTerm2, Zellij | [ratatui-image](https://github.com/ratatui/ratatui-image/blob/master/src/picker.rs) |
 | iTerm2 images: yes | iTerm2, WezTerm, mintty | [iTerm2](https://iterm2.com/documentation-images.html), [WezTerm](https://wezterm.org/imgcat.html), [mintty](https://github.com/mintty/mintty/wiki/CtrlSeqs) |
 | Links: yes | Alacritty, foot, Ghostty, GNOME Terminal, Hyper, iTerm2, kitty, mintty, Orca, Rio, VS Code, WezTerm, Windows Terminal, Xfce Terminal | [OSC 8 adoption](https://github.com/Alhadis/OSC8-Adoption), [tmux](https://github.com/tmux/tmux/blob/master/tty-features.c) for Rio, and [Orca](https://github.com/stablyai/orca/blob/HEAD/docs/site/content/docs/terminal.mdx) |
+| 24-bit color: yes | Alacritty, Hyper, VS Code, xterm.js, Windows Terminal, the old Windows console | [Alacritty](https://github.com/alacritty/alacritty/blob/master/alacritty_terminal/src/tty/mod.rs) sets `COLORTERM`, [xterm.js](https://xtermjs.org/docs/api/vtfeatures/) |
 | Built with VTE, and says only that when asked | GNOME Terminal, Xfce Terminal | [VTE](https://github.com/GNOME/vte/blob/master/src/vteseq.cc) |
 | The cell size can be in points | iTerm2 | [ratatui-image](https://github.com/ratatui/ratatui-image/blob/master/src/picker.rs) |
+
+**Terminals that don't tell their name** give themselves away in other answers. That matters
+over ssh, where their variables and processes can't be seen:
+
+| Answer | Who | Certainty | Source, read on 2026-12-30 |
+|---|---|---|---|
+| DA1 `61;4;6;7;14;…` | Windows Terminal since 1.22 | likely | [adaptDispatch.cpp](https://github.com/microsoft/terminal/blob/main/src/terminal/adapter/adaptDispatch.cpp), and our recordings |
+| DA2 `85;95;0` | rxvt-unicode | likely | [command.C](https://github.com/exg/rxvt-unicode/blob/master/src/command.C) |
+| DA2 `83;VERSION;0` | GNU Screen | likely | [ansi.c](https://git.savannah.gnu.org/cgit/screen.git/tree/src/ansi.c) |
+| DA2 `0;276;0` | xterm.js | likely | [InputHandler.ts](https://github.com/xtermjs/xterm.js/blob/master/src/common/InputHandler.ts) |
+| DA2 `0;VERSION;1` with DA1 `6` | Alacritty's engine, also in [Zed](https://github.com/zed-industries/zed/blob/main/Cargo.toml) | hint | [term/mod.rs](https://github.com/alacritty/alacritty/blob/master/alacritty_terminal/src/term/mod.rs) |
+
+They only count if the terminal doesn't tell its name. The version in DA2 isn't reported: for
+Alacritty it is that of the engine, 0.26 where the program is 0.18.
+
+**xterm.js** is an engine like VTE, below, with the same rule. VS Code, Hyper and Orca are
+built with it. Before 6.1 it doesn't tell its name.
+
+### What detty doesn't take from fingerprinting
+
+[A talk at 40C3](https://media.ccc.de/v/40c3-3767-fingerprinting-the-terminally-online-lies-damned-lies-and-term-xterm-256color)
+showed on 2026-12-28 how much a terminal gives away. detty takes what tells the *terminal*,
+and leaves out what tells the *person* or has side effects:
+
+- **Files, installed programs, browser history,** through the errors of Kitty's images: never.
+  detty asks only about an image that it sends itself.
+- **The palette, fonts, the size of the screen, marks that stay in the terminal:** they tell
+  people apart, and no program needs them to draw.
+- **The width of rare characters** tells more terminals apart
+  ([ttyscan](https://github.com/jquast/ttyscan)), but draws on the screen, needs several rounds,
+  and changes with versions and fonts.
+- **The time of an answer** differs between terminals and with every hop, but also with the
+  load and the network. That is no evidence for detty.
 
 **VTE** is an engine, and not a terminal. Its name (`VTE(7600)`, `VTE_VERSION`) is the answer
 only if nothing names a terminal that is built with it. It never disputes such a name, and

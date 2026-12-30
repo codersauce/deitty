@@ -1,8 +1,9 @@
-//! Names that terminals and multiplexers give when they are asked (XTVERSION).
+//! Names that terminals and multiplexers give when they are asked (XTVERSION), and other
+//! answers that give them away.
 
 use crate::{
     environment::plain_text,
-    fact::Certainty::{self, Certain, Hint},
+    fact::Certainty::{self, Certain, Hint, Likely},
     report::{MultiplexerKind as Mux, TerminalKind as Term},
 };
 
@@ -51,6 +52,7 @@ pub(crate) fn parse(text: &str) -> Option<Identity> {
         "vte" => Name::Terminal(Term::Vte),
         "wezterm" => Name::Terminal(Term::WezTerm),
         "xterm" => Name::Terminal(Term::Xterm),
+        "xterm.js" => Name::Terminal(Term::XtermJs),
         "herdr" => Name::Multiplexer(Mux::Herdr),
         "rex" => Name::Multiplexer(Mux::Rex),
         "tmux" => Name::Multiplexer(Mux::Tmux),
@@ -70,6 +72,44 @@ pub(crate) fn parse(text: &str) -> Option<Identity> {
         name,
         version: (!version.is_empty()).then(|| version.to_owned()),
     })
+}
+
+/// Who answers like this, for those that don't tell their name: how sure it is, and what
+/// was seen. `model` is DA2, and `features` is DA1. The sources are in `docs/DESIGN.md`.
+pub(crate) fn by_other_answers(
+    model: Option<&[u16]>,
+    features: Option<&[u16]>,
+) -> Option<(Name, Certainty, &'static str)> {
+    match (model, features) {
+        // The letters S and U.
+        (Some([83, _, 0]), _) => Some((
+            Name::Multiplexer(Mux::Screen),
+            Likely,
+            "it told a model (DA2) that only GNU Screen has",
+        )),
+        (Some([85, 95, 0]), _) => Some((
+            Name::Terminal(Term::Urxvt),
+            Likely,
+            "it told a model (DA2) that only rxvt-unicode has",
+        )),
+        (Some([0, 276, 0]), _) => Some((
+            Name::Terminal(Term::XtermJs),
+            Likely,
+            "it told a model (DA2) that only xterm.js has",
+        )),
+        // The version of the engine, as in 2601 for 0.26.1. Others are built with it, too.
+        (Some([0, version, 1]), Some([6])) if *version >= 100 => Some((
+            Name::Terminal(Term::Alacritty),
+            Hint,
+            "it told a model and features (DA2, DA1) like Alacritty and terminals with its engine",
+        )),
+        (_, Some([61, 4, 6, 7, 14, ..])) => Some((
+            Name::Terminal(Term::WindowsTerminal),
+            Likely,
+            "only Windows Terminal is known for this list of features (DA1)",
+        )),
+        _ => None,
+    }
 }
 
 #[cfg(test)]
@@ -92,6 +132,39 @@ mod tests {
             Some((Name::Terminal(Term::Vte), Some("7600".into())))
         );
         assert_eq!(read("foot"), Some((Name::Terminal(Term::Foot), None)));
+    }
+
+    #[test]
+    fn terminals_without_a_name_are_told_by_their_other_answers() {
+        let windows_terminal: &[u16] = &[61, 4, 6, 7, 14, 21, 22, 23, 24, 28, 32, 42, 52];
+        let name = |model: &[u16], features: &[u16]| {
+            by_other_answers(Some(model), Some(features)).map(|(name, ..)| name)
+        };
+        for (model, features, expected) in [
+            ([83, 50001, 0], &[1, 2][..], Name::Multiplexer(Mux::Screen)),
+            ([85, 95, 0], &[1, 2], Name::Terminal(Term::Urxvt)),
+            ([0, 276, 0], &[1, 2], Name::Terminal(Term::XtermJs)),
+            ([0, 2601, 1], &[6], Name::Terminal(Term::Alacritty)),
+            (
+                [0, 10, 1],
+                windows_terminal,
+                Name::Terminal(Term::WindowsTerminal),
+            ),
+        ] {
+            assert_eq!(name(&model, features), Some(expected), "{model:?}");
+        }
+        // xterm, PuTTY, mosh, Zellij, the Windows console, and ConPTY.
+        for (model, features) in [
+            ([41, 411, 0], &[63, 1, 2, 4, 6][..]),
+            ([0, 136, 0], &[6]),
+            ([1, 10, 0], &[62]),
+            ([0, 4403, 1], &[62, 4, 52]),
+            ([0, 10, 1], &[61, 1, 6, 7, 14]),
+            ([0, 10, 1], &[61, 6, 7, 14]),
+            ([0, 10, 1], &[1, 0]),
+        ] {
+            assert_eq!(name(&model, features), None, "{model:?} {features:?}");
+        }
     }
 
     #[test]

@@ -41,6 +41,8 @@ pub(super) enum Reply {
     SynchronizedOutput(u16),
     /// Whether the terminal has a capability for 24-bit color (XTGETTCAP).
     TrueColor(bool),
+    /// The model in the secondary device attributes (DA2).
+    Model(Vec<u16>),
     /// The features in the primary device attributes (DA1).
     Attributes(Vec<u16>),
 }
@@ -158,7 +160,7 @@ fn shape(bytes: &[u8], in_paste: bool) -> Shape {
 
 /// `ESC [`, numbers, and a final letter.
 fn numbers(bytes: &[u8]) -> Shape {
-    let is_number = |byte: &u8| byte.is_ascii_digit() || matches!(byte, b';' | b'?' | b'$');
+    let is_number = |byte: &u8| byte.is_ascii_digit() || matches!(byte, b';' | b'?' | b'$' | b'>');
     let length = bytes[2..].iter().take_while(|byte| is_number(byte)).count();
     if length > MAX_NUMBERS {
         return Shape::Other(1);
@@ -178,6 +180,9 @@ fn reply_with_numbers(parameters: &str, last: u8) -> Option<Reply> {
         text.split(';').map(|number| number.parse().ok()).collect()
     };
     match last {
+        b'c' if parameters.starts_with('>') => {
+            Some(Reply::Model(list(parameters.strip_prefix('>')?)?))
+        }
         // kitty sends an empty number at the end: `?62;`.
         b'c' => {
             let numbers = parameters.strip_prefix('?')?.split(';');
@@ -252,12 +257,13 @@ fn images(content: &str) -> Option<Reply> {
 mod tests {
     use super::*;
 
-    const PARTS: [&[u8]; 6] = [
+    const PARTS: [&[u8]; 7] = [
         b"\x1bP>|kitty(0.45.0)\x1b\\",
         b"\x1b_Gi=4207;OK\x1b\\",
         b"\x1b[?0u",
         b"\x1b[6;20;10t",
         b"\x1b[?2026;2$y",
+        b"\x1b[>0;276;0c",
         b"\x1b[?62;4c",
     ];
 
@@ -271,6 +277,7 @@ mod tests {
                 height: 20,
             },
             Reply::SynchronizedOutput(2),
+            Reply::Model(vec![0, 276, 0]),
             Reply::Attributes(vec![62, 4]),
         ]
     }
@@ -333,7 +340,7 @@ mod tests {
 
     #[test]
     fn typed_bytes_between_replies_come_out_in_order() {
-        // Letters, arrow, page down, F3 with shift, Alt+P, a Kitty key, and "é".
+        // Letters, arrow, page down, F3 with shift, Alt+P, a Kitty key, "é", and Alt with `>`.
         let typed: &[&[u8]] = &[
             b"ab",
             b"\x1b[A",
@@ -342,13 +349,14 @@ mod tests {
             b"\x1bP",
             b"\x1b[97;5u",
             "é".as_bytes(),
+            b"\x1b>",
         ];
         let mut mixed = Vec::new();
         for (key, reply) in typed.iter().zip(PARTS) {
             mixed.extend_from_slice(key);
             mixed.extend_from_slice(reply);
         }
-        mixed.extend_from_slice(typed[6]);
+        mixed.extend_from_slice(typed[7]);
         for split in 0..=mixed.len() {
             let (first, second) = mixed.split_at(split);
             assert_eq!(scan(&[first, second]), (all_replies(), typed.concat()));
