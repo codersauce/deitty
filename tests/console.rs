@@ -12,7 +12,7 @@ use std::{
     time::{Duration, Instant},
 };
 
-use detty::{Detector, Question, Reaction, json, json::Privacy};
+use deitty::{Detector, Question, Reaction, json, json::Privacy};
 use windows_sys::Win32::{
     Foundation::{CloseHandle, HANDLE},
     System::{
@@ -33,7 +33,7 @@ use windows_sys::Win32::{
 /// The last question that ConPTY passes on.
 const LAST_QUESTION: &[u8] = b"\x1b[14t";
 const LIMIT: Duration = Duration::from_secs(2);
-const REPORT: &str = "DETTY_TEST_REPORT";
+const REPORT: &str = "DEITTY_TEST_REPORT";
 /// The name of the case in which keys were pressed before the question.
 const EARLY: &str = "early-keys";
 
@@ -80,7 +80,7 @@ fn keys_from_before_the_question_come_back_as_a_terminal_sends_them() {
 
 /// What a program inside of ConPTY found, and how long asking took.
 fn ask(name: &str, answer: &'static str) -> (String, Duration) {
-    let report = std::env::temp_dir().join(format!("detty-{name}-{}.txt", std::process::id()));
+    let report = std::env::temp_dir().join(format!("deitty-{name}-{}.txt", std::process::id()));
     let test = std::env::current_exe().expect("this test");
     let command = format!(
         "\"{}\" --exact inside_of_conpty --ignored --nocapture",

@@ -1,7 +1,7 @@
 //! Whole situations without asking a multiplexer. All names and addresses are
 //! invented; the addresses come from the ranges reserved for documentation.
 
-use detty::{
+use deitty::{
     Answer, Certainty, Colors, Detector, Layer, Locality, MultiplexerKind, Nearest, Overall, Probe,
     Report, Screen, Stance, Support, TerminalKind, Transport, WindowSize,
     json::{self, Privacy},
@@ -501,7 +501,7 @@ fn a_leaked_terminal_variable_loses_against_the_parents() {
 #[test]
 fn overrides_win_and_say_so() {
     let ssh = FakeSystem::linux().parents(&["bash", "sshd"]);
-    let by_user = detect(ssh.clone().variable("DETTY_LOCALITY", "local"));
+    let by_user = detect(ssh.clone().variable("DEITTY_LOCALITY", "local"));
     assert_eq!(by_user.locality.value(), Some(&Overall::Local));
     assert_eq!(
         only_screen(&by_user).locality.value(),
@@ -513,7 +513,13 @@ fn overrides_win_and_say_so() {
         .detect();
     assert_eq!(by_program.locality.value(), Some(&Overall::Mixed));
 
-    let nonsense = detect(ssh.variable("DETTY_LOCALITY", "maybe"));
+    // The variable from when deitty was called detty.
+    let old = ssh.clone().variable("DETTY_LOCALITY", "local");
+    assert_eq!(detect(old.clone()).locality.value(), Some(&Overall::Local));
+    let both = detect(old.variable("DEITTY_LOCALITY", "mixed"));
+    assert_eq!(both.locality.value(), Some(&Overall::Mixed));
+
+    let nonsense = detect(ssh.variable("DEITTY_LOCALITY", "maybe"));
     assert_eq!(nonsense.locality.value(), Some(&Overall::Remote));
 }
 
@@ -562,7 +568,7 @@ fn unknown_and_not_asked_differ_in_json() {
     );
 }
 
-/// Not "unknown": that would mean that detty has looked.
+/// Not "unknown": that would mean that deitty has looked.
 #[test]
 fn windows_says_what_was_not_looked_at() {
     let report = detect(FakeSystem::windows().variable("WT_SESSION", "1"));

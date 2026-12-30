@@ -10,7 +10,7 @@ use crate::{
     system::{Platform, WindowSize},
 };
 
-/// Everything detty found, at one moment.
+/// Everything deitty found, at one moment.
 #[derive(Debug, Clone, PartialEq, Eq)]
 #[non_exhaustive]
 pub struct Report {

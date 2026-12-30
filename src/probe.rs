@@ -115,7 +115,7 @@ pub struct Asked {
     /// and in order, even if it ends in the middle of a sequence.
     pub typed: Vec<u8>,
     /// Where a read ended in what was typed, as offsets. Esc and then `:` are two reads if
-    /// detty was already reading, and Alt with `:` is one. What was typed before that comes
+    /// deitty was already reading, and Alt with `:` is one. What was typed before that comes
     /// in one read, except on Windows, which keeps the keys apart.
     /// With [`Probe`], the offsets also count the bytes that [`feed`](Probe::feed) gave back.
     pub read_ends: Vec<usize>,
@@ -142,8 +142,8 @@ impl Asked {
 /// One round of questions, for programs that read their input themselves.
 ///
 /// ```
-/// # let mut report = detty::Detector::new().detect_quickly();
-/// let mut probe = detty::Probe::new(&report);
+/// # let mut report = deitty::Detector::new().detect_quickly();
+/// let mut probe = deitty::Probe::new(&report);
 /// let questions = probe.questions(); // Write these to the terminal.
 /// # let input = b"q\x1b[?62;4c";
 /// let mut typed = probe.feed(input); // Give it what was read, until it is complete.

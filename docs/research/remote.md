@@ -1,6 +1,6 @@
 # Is the person's screen local or remote?
 
-Reviewed on 2026-12-24, before detty was written. [The design](../DESIGN.md) says what came of it.
+Reviewed on 2026-12-24, before deitty was written. [The design](../DESIGN.md) says what came of it.
 
 **Bottom line:** no single signal answers this. Walk up the process tree from the multiplexer's *client*, treat environment variables as hints, and offer an opt-in shared-memory probe. Return "unknown" often. Sources were read at branch heads, so line numbers may drift. † = inferred or unconfirmed.
 

@@ -6,13 +6,22 @@ version can change the interface.
 
 ## [Unreleased]
 
+**detty is now called deitty**, with a name like those of other tty programs. The crate, the
+command and the repository have the new name; the crate `detty` stays at 0.2.0. To move:
+
+- In `Cargo.toml` and in code, write `deitty` instead of `detty`. Nothing else in the library
+  has another name.
+- In the output of `--json`, the version is in the field `deitty` instead of `detty`, and
+  `schema` is 2.
+- The variable is `DEITTY_LOCALITY`. `DETTY_LOCALITY` still works if the new one isn't set.
+
 ### Added
 
-- `MultiplexerKind::HerdrCore`: herdr-core, with the command `hc`. Until now detty took it for
+- `MultiplexerKind::HerdrCore`: herdr-core, with the command `hc`. Until now deitty took it for
   Ghostty, because it is built with Ghostty's engine, which answers when the terminal is
   asked for its name. Who is attached is unknown, because herdr-core doesn't tell. At the other
   end of an ssh login, the version in that answer is a hint.
-- `TerminalKind::Vte`: a terminal that is built with VTE, if nothing tells which one. detty
+- `TerminalKind::Vte`: a terminal that is built with VTE, if nothing tells which one. deitty
   knows it by `VTE_VERSION` and by its answer, also over ssh. GNOME Terminal and Xfce
   Terminal keep their own names. The version is that of VTE, as a number: 7600 is 0.76.0.
 - `TerminalKind::Orca`, by `TERM_PROGRAM`, and that it shows links. Where its screen is stays
@@ -21,17 +30,17 @@ version can change the interface.
   terminal.
 - `Question::Model` (DA2), and with it terminals that don't tell their name, also over ssh:
   rxvt-unicode, xterm.js, Alacritty as a hint, and GNU Screen. Windows Terminal is known by its
-  list of features (DA1), which detty has always asked for.
+  list of features (DA1), which deitty has always asked for.
 - `TerminalKind::XtermJs`: a terminal that is built with xterm.js, if nothing tells which one,
   for example VS Code at the other end of an ssh login.
 - 24-bit color is known for Alacritty, Hyper, VS Code and xterm.js.
 - WSL with a kernel that doesn't name Microsoft is known by the folder `/run/WSL`, also with
-  `sudo`, or by `WSL_DISTRO_NAME` or `WSL_INTEROP`. So detty knows there, too, that Windows uses
+  `sudo`, or by `WSL_DISTRO_NAME` or `WSL_INTEROP`. So deitty knows there, too, that Windows uses
   different paths.
 
 ### Fixed
 
-- A terminal window that was opened from an ssh login inherits `SSH_CONNECTION`, and detty
+- A terminal window that was opened from an ssh login inherits `SSH_CONNECTION`, and deitty
   took it for remote if it didn't know the terminal. Now it is unknown if no ssh server is
   among the parents and there is a display on this machine.
 

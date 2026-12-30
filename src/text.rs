@@ -2,7 +2,7 @@
 
 use std::fmt::Write;
 
-use detty::{
+use deitty::{
     Answer, CellSize, Fact, Layer, Multiplexer, MultiplexerKind, Report, Screen, Stance,
     WindowSize, json::Privacy, system::Platform,
 };

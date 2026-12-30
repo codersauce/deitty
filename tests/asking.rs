@@ -1,7 +1,7 @@
 //! Whole situations where tmux or Rex is asked. All names, addresses and IDs are
 //! invented; the addresses come from the ranges reserved for documentation.
 
-use detty::{
+use deitty::{
     Answer, Certainty, Detector, Layer, Locality, MultiplexerKind, Nearest, Overall, Probe, Report,
     Screen, Support, TerminalKind, WindowSize,
     json::{self, Privacy},
@@ -27,8 +27,8 @@ fn program_in_tmux() -> FakeSystem {
         .variable("TMUX_PANE", "%1")
 }
 
-fn process(id: u32, parent: u32, name: &str) -> detty::system::Process {
-    detty::system::Process {
+fn process(id: u32, parent: u32, name: &str) -> deitty::system::Process {
+    deitty::system::Process {
         id,
         parent,
         name: name.into(),

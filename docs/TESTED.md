@@ -6,11 +6,11 @@ Every pull request runs the tests with described machines and
 run is newer than the date here. "By a person" is
 [the round below](#a-round-by-a-person), and "the separate run" is
 [the one on Windows 11](#a-separate-run-on-windows-11). "The VTE and Orca run" is
-[the last one](#a-run-for-vte-orca-rex-and-herdr-core). **Not tested** means that detty may be
+[the last one](#a-run-for-vte-orca-rex-and-herdr-core). **Not tested** means that deitty may be
 right, but nobody has seen it.
 
 If you have one of the untested ones,
-[a report](https://github.com/codersauce/detty/issues/new?template=wrong-detection.yml)
+[a report](https://github.com/codersauce/deitty/issues/new?template=wrong-detection.yml)
 helps, also when everything is right.
 
 ## A round by a person
@@ -26,8 +26,8 @@ weren't part of it.
 
 **52 of the 53 were right** with the code before commit `77eb847`. The other one was
 `ssh localhost` inside Rex, where macOS hides the variables of Rex. `77eb847` fixes it, and
-changes only what detty does about Rex. With that commit, only this case and its controls
-were tried again: on a fresh Mac with two panes open and the ssh of macOS, detty said
+changes only what deitty does about Rex. With that commit, only this case and its controls
+were tried again: on a fresh Mac with two panes open and the ssh of macOS, deitty said
 `ssh → Rex → Rex app` and `local`.
 
 All other results of 2026-12-24 on this page are from before `77eb847`, too. The nightly ones
@@ -64,7 +64,7 @@ the input.
 **Not covered:**
 
 - Step 10, ssh into Windows from another computer. The nightly run only has ssh from the
-  same machine, where detty can't tell the locality.
+  same machine, where deitty can't tell the locality.
 - A person at a computer: [the round for that](WINDOWS_ROUND.md) is still open.
 - A physical computer that somebody uses every day, a second physical computer, and a Mac at
   the other end of ssh.
@@ -77,7 +77,7 @@ On 2026-12-25, what is new since 0.2.0 was tried in real programs, and herdr-cor
 time. The code was that of `9d7dd28` for VTE and Orca, `4286aa5` for Rex and WSL, and `d3f0dec`
 for herdr-core.
 
-| Path | detty says |
+| Path | deitty says |
 |---|---|
 | LXTerminal 0.4.0 on Ubuntu 24.04.5, with VTE 0.76.0 | VTE terminal 7600; links and locality unknown |
 | GNOME Terminal 3.52.0 → ssh → Ubuntu 24.04.5 in a virtual machine | VTE terminal 7600, because its own name doesn't cross ssh; remote |
@@ -95,17 +95,17 @@ it is WSL, so a program that doesn't get them, as with `sudo`, doesn't know it.
 
 **Two things were wrong, and are right since `b34504d`:**
 
-- **herdr-core 0.1.23** (`hc`) wasn't recognised. detty said Ghostty 1.3.2-dev, certain, because
+- **herdr-core 0.1.23** (`hc`) wasn't recognised. deitty said Ghostty 1.3.2-dev, certain, because
   herdr-core is built with Ghostty's engine, and that answers. The locality was unknown, which is
   right, with a local viewer, a remote one, both, and as a service of systemd.
-- **LXTerminal, opened from a remote command channel,** inherited `SSH_CONNECTION`, and detty
+- **LXTerminal, opened from a remote command channel,** inherited `SSH_CONNECTION`, and deitty
   said remote (likely) for a window on the desktop.
 
 Both were tried again on the same day with the code of `b34504d`, together with what the
 changes could have broken. The computer had Ubuntu 24.04.5, and so had the virtual machine at
 the other end of ssh.
 
-| Path | detty says |
+| Path | deitty says |
 |---|---|
 | GNOME Terminal 3.52.0 → herdr-core 0.1.23, with a local viewer, a remote one, both, and as a service of systemd | herdr-core, certain; who is attached and the locality unknown |
 | GNOME Terminal → herdr-core → tmux 3.4 | tmux, then herdr-core, both certain; locality unknown |
@@ -197,7 +197,7 @@ tmux.
 |---|---|---|
 | ssh to the same machine, and through a reverse tunnel | 2026-12-24 | by hand, in containers |
 | ssh to the same machine, and through a reverse tunnel | 2026-12-24/25 | by a person, on Ubuntu; without the tunnel also on macOS |
-| ssh to the same machine, with Windows' own ssh server | 2026-12-25 | nightly; detty can't say yet where the screen is |
+| ssh to the same machine, with Windows' own ssh server | 2026-12-25 | nightly; deitty can't say yet where the screen is |
 | ssh to a virtual machine with Ubuntu | 2026-12-24/25 | by a person |
 | ssh from macOS to a virtual machine with Ubuntu | 2026-12-25 | the VTE and Orca run, from Rex and Apple Terminal |
 | ssh from Windows to a virtual machine with Linux | 2026-12-25 | the separate run, from Windows Terminal, the old console and Git Bash |

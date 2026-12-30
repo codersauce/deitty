@@ -4,7 +4,7 @@
 
 use std::{thread, time::Duration};
 
-use detty::{Detector, Report};
+use deitty::{Detector, Report};
 
 fn main() {
     let detector = Detector::new();

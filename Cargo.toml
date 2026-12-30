@@ -1,12 +1,12 @@
 [package]
-name = "detty"
+name = "deitty"
 version = "0.2.0"
 edition = "2024"
 rust-version = "1.88"
 description = "Where a program runs, what shows it, whether the screen is local or remote, and what the terminal can do, with evidence."
 license = "MIT"
-repository = "https://github.com/codersauce/detty"
-documentation = "https://docs.rs/detty"
+repository = "https://github.com/codersauce/deitty"
+documentation = "https://docs.rs/deitty"
 readme = "README.md"
 keywords = ["terminal", "tty", "tmux", "ssh", "detect"]
 categories = ["command-line-interface", "command-line-utilities"]
@@ -46,7 +46,7 @@ unsafe_code = "deny"
 all = { level = "warn", priority = -1 }
 
 [[bin]]
-name = "detty"
+name = "deitty"
 path = "src/main.rs"
 # The library has the same name and the documentation.
 doc = false

@@ -18,7 +18,7 @@ Checked on 2026-12-24 with stable Rex 1.0.1 (API revision 31) in a Linux contain
 
 **Has it changed?** [Events](https://www.superlogical.com/rex/docs/reference/events.md) `client_connected` and `client_disconnected` for a session; `client_joined`, `client_left` and `client_changed` for the whole server (`rex events --all --json`).
 
-**Is there an ssh inside the block?** `rex block call process` gives the terminal's child and foreground processes, and the event `terminal.process_changed` tells when that changes. detty doesn't use it.
+**Is there an ssh inside the block?** `rex block call process` gives the terminal's child and foreground processes, and the event `terminal.process_changed` tells when that changes. deitty doesn't use it.
 
 **Not found in the docs:** the fields inside `principal`, `host_id`, `TERM_PROGRAM`, image and keyboard protocols, and how it works with tmux.
 

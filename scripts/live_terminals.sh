@@ -1,13 +1,13 @@
 #!/bin/bash
-# Live check in real Linux terminals, on displays that nobody sees. Each runs detty
+# Live check in real Linux terminals, on displays that nobody sees. Each runs deitty
 # directly and in tmux.
 #
-#     docker build -t detty-terminals scripts/live_terminals
-#     docker run --rm --init --cpus 4 --shm-size 256m -v "$TARGET/debug/detty":/detty:ro \
-#         -v "$PWD/scripts":/scripts:ro detty-terminals bash /scripts/live_terminals.sh
+#     docker build -t deitty-terminals scripts/live_terminals
+#     docker run --rm --init --cpus 4 --shm-size 256m -v "$TARGET/debug/deitty":/deitty:ro \
+#         -v "$PWD/scripts":/scripts:ro deitty-terminals bash /scripts/live_terminals.sh
 #
 # With `-v FOLDER:/out` the reports stay in FOLDER.
-# With `-e SHOW=1` it prints everything that detty says.
+# With `-e SHOW=1` it prints everything that deitty says.
 set -u
 [ -f /.dockerenv ] || { echo "only for a container"; exit 1; }
 export LANG=C.UTF-8 LIBGL_ALWAYS_SOFTWARE=1 HOME=/tmp/home XDG_RUNTIME_DIR=/tmp/run
@@ -15,21 +15,21 @@ mkdir -p "$HOME" "$XDG_RUNTIME_DIR" /out && chmod 700 "$XDG_RUNTIME_DIR"
 
 cat > /inside.sh <<'INSIDE'
 #!/bin/sh
-/detty --json > "/out/$1.json"
-/detty > "/out/$1.txt"
-tmux -L "$1" -f /dev/null new-session "/detty --json > /out/$1-tmux.json"
+/deitty --json > "/out/$1.json"
+/deitty > "/out/$1.txt"
+tmux -L "$1" -f /dev/null new-session "/deitty --json > /out/$1-tmux.json"
 touch "/out/$1.done"
 INSIDE
 # foot needs Wayland, so it gets a compositor in the display.
 cat > /with_wayland.sh <<'WAYLAND'
 #!/bin/sh
-weston --backend=x11 --renderer=pixman --socket=detty-test --idle-time=0 &
+weston --backend=x11 --renderer=pixman --socket=deitty-test --idle-time=0 &
 sleep 3
-WAYLAND_DISPLAY=detty-test exec "$@"
+WAYLAND_DISPLAY=deitty-test exec "$@"
 WAYLAND
 chmod +x /inside.sh /with_wayland.sh
 
-# Starts a terminal on its own display and waits until detty has run in it.
+# Starts a terminal on its own display and waits until deitty has run in it.
 in_display() {
     name=$1 display=$2; shift 2
     Xvfb ":$display" -screen 0 1280x800x24 > /dev/null 2>&1 &
