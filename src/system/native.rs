@@ -677,15 +677,15 @@ mod tests {
                 "system::native::tests::wait_for_the_other_test",
                 "--ignored",
             ])
-            .env("DETTY_TEST", "a value")
+            .env("DEITTY_TEST", "a value")
             .stdout(Stdio::null())
             .spawn()
             .expect("a child");
         let found = (0..200).find_map(|_| {
             thread::sleep(Duration::from_millis(5));
-            RealSystem.process_variable(child.id(), "DETTY_TEST")
+            RealSystem.process_variable(child.id(), "DEITTY_TEST")
         });
-        let missing = RealSystem.process_variable(child.id(), "DETTY_TES");
+        let missing = RealSystem.process_variable(child.id(), "DEITTY_TES");
         let arguments = RealSystem.process_arguments(child.id());
         child.kill().and_then(|()| child.wait()).expect("it ends");
         assert_eq!(found.as_deref(), Some("a value"));
@@ -721,7 +721,7 @@ mod tests {
             [Ok("one\ntwo\n".into()), Err(CommandError::Failed)]
         );
         assert_eq!(
-            RealSystem.run("detty-no-such-program", &[&[]], Duration::from_secs(1)),
+            RealSystem.run("deitty-no-such-program", &[&[]], Duration::from_secs(1)),
             [Err(CommandError::NotFound)]
         );
     }
@@ -776,7 +776,7 @@ mod tests {
             [Ok("one\r\ntwo\r\n".into()), Err(CommandError::Failed)]
         );
         assert_eq!(
-            RealSystem.run("detty-no-such-program", &[&[]], Duration::from_secs(1)),
+            RealSystem.run("deitty-no-such-program", &[&[]], Duration::from_secs(1)),
             [Err(CommandError::NotFound)]
         );
     }

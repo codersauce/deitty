@@ -101,7 +101,7 @@ pub(crate) fn ask<S: System>(
     read(&details, &parse(clients?)?, server.as_ref())
 }
 
-const NO_BLOCK: &str = "Detty couldn't identify the Rex block";
+const NO_BLOCK: &str = "Deitty couldn't identify the Rex block";
 
 fn parse(output: String) -> Result<Value, Open> {
     serde_json::from_str(&output).map_err(|_| "Rex's answer can't be read".into())

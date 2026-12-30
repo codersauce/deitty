@@ -3,7 +3,7 @@
 Uses private sockets and an empty configuration, so your own tmux isn't touched.
 Run it from the terminal or multiplexer that you want to see at the end of the path:
 
-    python3 scripts/live_tmux.py target/debug/detty
+    python3 scripts/live_tmux.py target/debug/deitty
 """
 
 import json
@@ -15,10 +15,10 @@ import tempfile
 import threading
 import time
 
-DETTY = os.path.abspath(sys.argv[1])
-RESULTS = tempfile.mkdtemp(prefix="detty-live-")
-OUTER = f"detty-live-{os.getpid()}-outer"
-INNER = f"detty-live-{os.getpid()}-inner"
+DEITTY = os.path.abspath(sys.argv[1])
+RESULTS = tempfile.mkdtemp(prefix="deitty-live-")
+OUTER = f"deitty-live-{os.getpid()}-outer"
+INNER = f"deitty-live-{os.getpid()}-inner"
 ENVIRONMENT = {k: v for k, v in os.environ.items() if k not in ("TMUX", "TMUX_PANE")}
 
 # With "on", it only depends on the terminal, unless this runs in a multiplexer.
@@ -52,10 +52,10 @@ def attach(server):
     time.sleep(1)
 
 
-def run_detty(server, label):
-    """Runs detty in a pane and returns its report."""
+def run_deitty(server, label):
+    """Runs deitty in a pane and returns its report."""
     result = f"{RESULTS}/{label.replace(' ', '-')}.json"
-    command = f"{DETTY} --json > {result}.part; mv {result}.part {result}"
+    command = f"{DEITTY} --json > {result}.part; mv {result}.part {result}"
     tmux(server, "send-keys", "-t", "main", command, "Enter")
     deadline = time.time() + 15
     while not os.path.exists(result) and time.time() < deadline:
@@ -71,7 +71,7 @@ def say(fact):
 
 
 def check(server, label, expected_screens, clipboard):
-    report = run_detty(server, label)
+    report = run_deitty(server, label)
     tmux_layer = report["inside"][0]
     print(f"[{label}] {say(tmux_layer['kind'])}, version {say(tmux_layer['version'])}")
     print(f"   passthrough: {say(tmux_layer['passthrough'])}")

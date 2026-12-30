@@ -1,12 +1,12 @@
 //! Reports from real machines, played back without the machine.
 //!
 //! Each file in `tests/recorded` is one of them: what the system and the multiplexer
-//! told, the terminal's own replies, and what detty has to say. Names, addresses and
+//! told, the terminal's own replies, and what deitty has to say. Names, addresses and
 //! IDs are replaced by invented ones. `docs/DESIGN.md` tells how to add one.
 
 use std::{fs, path::Path};
 
-use detty::{
+use deitty::{
     Detector, Probe, Report, WindowSize,
     json::{self, Privacy},
     system::{FakeSystem, Process},

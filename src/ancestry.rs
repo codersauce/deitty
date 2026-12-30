@@ -38,7 +38,7 @@ impl End {
             }
             Self::Unreadable => "a parent can't be read",
             Self::TooDeep => "the process tree is too deep",
-            Self::NotAsked => "detty doesn't look at parent processes on Windows yet",
+            Self::NotAsked => "deitty doesn't look at parent processes on Windows yet",
         }
     }
 }

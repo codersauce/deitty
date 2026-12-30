@@ -13,7 +13,7 @@ use crate::{
 };
 
 /// The version of the format.
-pub const SCHEMA: u32 = 1;
+pub const SCHEMA: u32 = 2;
 
 /// Whether private values, such as host names and addresses, are shown.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
@@ -41,7 +41,7 @@ impl Privacy {
 pub fn report(report: &Report, privacy: Privacy) -> Value {
     json!({
         "schema": SCHEMA,
-        "detty": env!("CARGO_PKG_VERSION"),
+        "deitty": env!("CARGO_PKG_VERSION"),
         "host": host(&report.host, privacy),
         "inside": report.inside.iter().map(multiplexer).collect::<Vec<_>>(),
         "screens": fact(&report.screens, |screens| {

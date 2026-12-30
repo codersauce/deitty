@@ -1,4 +1,4 @@
-# detty
+# deitty
 
 **detect tty**: where does this program run, what shows it, is the person's
 screen on this machine, and what can their terminal do?
@@ -15,17 +15,19 @@ containers and virtual machines yet.** It says "not asked" about them, and about
 screen is, except after an ssh login. In WSL it is a Linux program, and knows more. It is
 young: see [what is tested](#what-is-tested).
 
+The name is no typo of "deity": it ends in *tty*, like Ghostty. Until version 0.2.0 it was detty.
+
 ## The command
 
 ```sh
-cargo install detty
-detty          # everything it found, and why
-detty --json
+cargo install deitty
+deitty          # everything it found, and why
+deitty --json
 ```
 
-Without Rust on Windows, there is a `detty.exe` to try: open the newest run of
-[Real terminals](https://github.com/codersauce/detty/actions/workflows/terminals.yml) and
-take `detty-windows`. That needs a GitHub login. The file is a build of that night, and not
+Without Rust on Windows, there is a `deitty.exe` to try: open the newest run of
+[Real terminals](https://github.com/codersauce/deitty/actions/workflows/terminals.yml) and
+take `deitty-windows`. That needs a GitHub login. The file is a build of that night, and not
 part of the crate or of a release.
 
 A part of the answer, for `ssh localhost` inside Rex:
@@ -52,7 +54,7 @@ Host names, device names and addresses are hidden. `--show-private` shows them. 
 ```rust,no_run
 use std::time::Duration;
 
-use detty::{Detector, Overall, Support};
+use deitty::{Detector, Overall, Support};
 
 let detector = Detector::new();
 let mut report = detector.detect();
@@ -75,19 +77,19 @@ println!("local: {local}, images: {images}, typed meanwhile: {:?}", asked.typed)
 - `Probe` asks the terminal for programs that read their input themselves.
 - `system::FakeSystem` describes a machine for your tests.
 
-[The design](docs/DESIGN.md) explains how it decides, and compares detty with
+[The design](docs/DESIGN.md) explains how it decides, and compares deitty with
 [qwertty](https://github.com/joshka/qwertty), the closest library.
 
 ## What is tested
 
 All of it is tested with described machines and with recorded reports of real ones. Real
 terminals on Linux, macOS and Windows (with WSL2) are opened every night.
-[What was tested](https://github.com/codersauce/detty/blob/main/docs/TESTED.md) has
+[What was tested](https://github.com/codersauce/deitty/blob/main/docs/TESTED.md) has
 the versions and dates.
 
 **Not tested yet:** mosh, WSL1, Kubernetes and GNU Screen, among others.
 
-- What detty knows about terminals that can't be asked comes from their sources and
+- What deitty knows about terminals that can't be asked comes from their sources and
   documentation, not from trying them. Such answers are at most "likely".
 - Many terminals can set the clipboard (OSC 52) but don't tell, so that is often
   unknown.
@@ -97,8 +99,8 @@ the versions and dates.
 
 ## If it is wrong
 
-Please [report it](https://github.com/codersauce/detty/issues/new?template=wrong-detection.yml)
-with the output of `detty --json` and what is true instead.
+Please [report it](https://github.com/codersauce/deitty/issues/new?template=wrong-detection.yml)
+with the output of `deitty --json` and what is true instead.
 
 Host names, device names and addresses are replaced by `<hidden>` in it. It still tells
 your system, the names and versions of your terminal and multiplexer, how you are

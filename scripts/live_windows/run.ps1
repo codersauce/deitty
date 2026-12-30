@@ -1,6 +1,6 @@
-# Live check of detty on Windows itself, in real terminals and over Windows' ssh server.
+# Live check of deitty on Windows itself, in real terminals and over Windows' ssh server.
 #
-#     scripts/live_windows/run.ps1 -Program detty.exe -Folder OUT
+#     scripts/live_windows/run.ps1 -Program deitty.exe -Folder OUT
 #
 # Only for machines in CI: it starts an ssh server and lets a new key log in. A terminal
 # without a report is "not tested". check_reports.py makes that a failure.

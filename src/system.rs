@@ -38,7 +38,7 @@ pub enum Platform {
     MacOs,
     /// Windows itself. A program in WSL runs on Linux.
     Windows,
-    /// Something detty doesn't know yet.
+    /// Something deitty doesn't know yet.
     Other,
 }
 

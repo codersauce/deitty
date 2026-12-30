@@ -1,9 +1,9 @@
-# Live check of detty in WSL, in real terminals on Windows.
+# Live check of deitty in WSL, in real terminals on Windows.
 #
 #     scripts/live_wsl/run.ps1 -Folder OUT -Cases alone
 #     scripts/live_wsl/run.ps1 -Folder OUT -Cases windows-terminal, windows-terminal-tmux, console
 #
-# Needs detty as /usr/local/bin/detty in the default distribution. A terminal that didn't
+# Needs deitty as /usr/local/bin/deitty in the default distribution. A terminal that didn't
 # start is "not tested", which fails too: it must not look like a success.
 param(
     [Parameter(Mandatory)] [string] $Folder,

@@ -6,7 +6,7 @@
 //! "local".
 //!
 //! ```
-//! use detty::{Detector, Overall};
+//! use deitty::{Detector, Overall};
 //!
 //! let report = Detector::new().detect();
 //! let use_native_clipboard = report.locality.value() == Some(&Overall::Local);
@@ -25,7 +25,7 @@
 //! the terminal what it can do. What nobody was asked is [`Answer::NotAsked`].
 
 #[cfg(not(any(unix, windows)))]
-compile_error!("detty runs on macOS, Linux and Windows");
+compile_error!("deitty runs on macOS, Linux and Windows");
 
 mod ancestry;
 mod detector;
