@@ -16,13 +16,7 @@ const HELP: &str = "\
 Shows where this program runs, what shows it, whether the screen is on this
 machine, and what the terminal can do, with the evidence for each answer.
 
-<<<<<<< HEAD
-Usage: detty [--json] [--show-private] [--no-asking] [--share-file]
-||||||| 074621b
-Usage: detty [--json] [--show-private] [--no-asking]
-=======
-Usage: deitty [--json] [--show-private] [--no-asking]
->>>>>>> origin/main
+Usage: deitty [--json] [--show-private] [--no-asking] [--share-file]
 
   --json          print JSON
   --show-private  show host names and addresses, which are hidden otherwise
@@ -44,14 +38,8 @@ fn main() -> ExitCode {
             "--json" => as_json = true,
             "--show-private" => privacy = Privacy::Show,
             "--no-asking" => asking = false,
-<<<<<<< HEAD
             "--share-file" => detector = detector.share_a_file(true),
-            "--version" | "-V" => return print(&format!("detty {}\n", env!("CARGO_PKG_VERSION"))),
-||||||| 074621b
-            "--version" | "-V" => return print(&format!("detty {}\n", env!("CARGO_PKG_VERSION"))),
-=======
             "--version" | "-V" => return print(&format!("deitty {}\n", env!("CARGO_PKG_VERSION"))),
->>>>>>> origin/main
             "--help" | "-h" => return print(HELP),
             _ => {
                 eprintln!("deitty: unknown argument {argument:?}\n\n{HELP}");

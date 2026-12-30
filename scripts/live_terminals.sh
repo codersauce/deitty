@@ -15,20 +15,10 @@ mkdir -p "$HOME" "$XDG_RUNTIME_DIR" /out && chmod 700 "$XDG_RUNTIME_DIR"
 
 cat > /inside.sh <<'INSIDE'
 #!/bin/sh
-<<<<<<< HEAD
-/detty --json > "/out/$1.json"
-/detty --json --share-file > "/out/$1-shared.json"
-/detty > "/out/$1.txt"
-tmux -L "$1" -f /dev/null new-session "/detty --json > /out/$1-tmux.json"
-||||||| 074621b
-/detty --json > "/out/$1.json"
-/detty > "/out/$1.txt"
-tmux -L "$1" -f /dev/null new-session "/detty --json > /out/$1-tmux.json"
-=======
 /deitty --json > "/out/$1.json"
+/deitty --json --share-file > "/out/$1-shared.json"
 /deitty > "/out/$1.txt"
 tmux -L "$1" -f /dev/null new-session "/deitty --json > /out/$1-tmux.json"
->>>>>>> origin/main
 touch "/out/$1.done"
 INSIDE
 # foot needs Wayland, so it gets a compositor in the display.

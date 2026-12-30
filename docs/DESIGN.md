@@ -314,7 +314,7 @@ passes that on through the kernel and in its own answer, as if it had been measu
 - **The clipboard** (OSC 52) is number 52 in the reply to DA1, for example from
   Ghostty, foot and tmux. Its absence says nothing, so that is unknown.
 - **A shared file** (Kitty `t=f`), only with `share_a_file` or `--share-file`, because it
-  writes to the disk. detty creates a file with a random name and one black pixel in the
+  writes to the disk. deitty creates a file with a random name and one black pixel in the
   folder for temporary files, asks the terminal to check it as an image (`a=q`, nothing is
   drawn or kept), and removes it.
   - "OK" proves that both see the same files there: certain, and likely in a container, which
@@ -372,14 +372,8 @@ showed on 2026-12-28 how much a terminal gives away. deitty takes what tells the
 and leaves out what tells the *person* or has side effects:
 
 - **Files, installed programs, browser history,** through the errors of Kitty's images: never.
-<<<<<<< HEAD
-  detty asks only about an image that it sends itself, or, if a program turns that on, about
+  deitty asks only about an image that it sends itself, or, if a program turns that on, about
   a file that it has just created.
-||||||| 074621b
-  detty asks only about an image that it sends itself.
-=======
-  deitty asks only about an image that it sends itself.
->>>>>>> origin/main
 - **The palette, fonts, the size of the screen, marks that stay in the terminal:** they tell
   people apart, and no program needs them to draw.
 - **The width of rare characters** tells more terminals apart

@@ -18,20 +18,10 @@ command_for() {
 cd "$out"
 env | cut -d= -f1 | sort > "$1.variables.txt"
 ps -o pid,ppid,tty,comm > "$1.processes.txt"
-<<<<<<< HEAD
-"$detty" --json > "$1.json" 2> "$1.errors.txt"
-"$detty" --json --share-file > "$1-shared.json" 2>> "$1.errors.txt"
-"$detty" > "$1.txt" 2>> "$1.errors.txt"
-"$tmux" -L "$1" -f /dev/null new-session "'$detty' --json > '$1-tmux.json'; '$detty' > '$1-tmux.txt'"
-||||||| 074621b
-"$detty" --json > "$1.json" 2> "$1.errors.txt"
-"$detty" > "$1.txt" 2>> "$1.errors.txt"
-"$tmux" -L "$1" -f /dev/null new-session "'$detty' --json > '$1-tmux.json'; '$detty' > '$1-tmux.txt'"
-=======
 "$deitty" --json > "$1.json" 2> "$1.errors.txt"
+"$deitty" --json --share-file > "$1-shared.json" 2>> "$1.errors.txt"
 "$deitty" > "$1.txt" 2>> "$1.errors.txt"
 "$tmux" -L "$1" -f /dev/null new-session "'$deitty' --json > '$1-tmux.json'; '$deitty' > '$1-tmux.txt'"
->>>>>>> origin/main
 touch "$1.done"
 INSIDE
     chmod +x "$file"
