@@ -1,6 +1,6 @@
 [package]
 name = "deitty"
-version = "0.2.0"
+version = "0.3.0"
 edition = "2024"
 rust-version = "1.88"
 description = "Where a program runs, what shows it, whether the screen is local or remote, and what the terminal can do, with evidence."
